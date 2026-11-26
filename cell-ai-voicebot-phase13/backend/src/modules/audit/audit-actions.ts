@@ -246,6 +246,12 @@ export const AUDIT_ACTIONS = [
   'whatsapp.calling_diagnosed',
   'whatsapp.meta_calling_failed',
   'whatsapp.meta_calling_checked',
+  // PIN: the Pinnacle partner API reference (superadmins)
+  'whatsapp.managed_key_revealed',
+  'whatsapp.partner_api_called',
+  // IVR: Cell24x7 checks from the panel (superadmins)
+  'voice_api.connection_tested',
+  'voice_api.test_call_sent',
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

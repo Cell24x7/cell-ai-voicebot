@@ -6,6 +6,18 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ### Added
 
+- **Templates by API key (TPL)** — 2026-11-26: the API key scope `templates:write`; templates made with a key show "Created by API key"; the Webhooks event list has `template.status_changed` (and the scheduled-call events).
+- **Partner API (Pinnacle) for superadmins (PIN)** — 2026-11-26
+  - Admin → account → managed number → **Partner API**, and a superadmin-only card in Settings → API keys (full access).
+  - Content: base URLs, ids, callback, endpoints by group with search, details and curl copy.
+  - **Reveal** (own password + code, 60 s) and **Try it** for read-only calls.
+
+- **Recorded voice (Cell24x7) checks and IVR report (IVR)** — 2026-11-26
+  - Admin → account → Recorded voice → **Checks**: Test connection (with the reason), Send test call (owner OK, not billed), Refresh result, Last provider answer (field names, masked sample), 402 count, unknown statuses.
+  - Campaign → Results: **IVR key presses** bars and a **Key pressed** filter.
+  - Admin → System: **Recorded voice (Cell24x7)** health.
+  - "Incoming calls: not available on Cell24x7" on the card and in the campaign wizard.
+
 - **WhatsApp call error diagnostics (WCF)** — 2026-11-21: Call failure popup and Call details show Meta's code/message; number Calling includes read-only **Test calling API** checks; Admin → WhatsApp lists recent Meta call errors and Admin → System shows the one-hour count.
 
 ### Added
@@ -26,6 +38,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ### Fixed
 
+- Meta error `10` / `200` on a call now says what it means (our Meta app may not place calls on this WhatsApp account: App Review Advanced access, partner Multi-Partner Solution) instead of "Check / Fix". Test calling API steps have plain names and a new **send** check.
 - Campaign creation now includes **WhatsApp bulk campaign** alongside SIP / Normal call and WhatsApp call in the same selector. The bulk choice opens channel → approved template → variables → audience → schedule → cost/review, preserving the selected audience and campaign name when switching wizards. Added sender/template loading recovery, stale-selection guards, a sender/template review summary and the corrected contact import link.
 - A contact page no longer shows the mask for a sensitive value right after saving.
 
