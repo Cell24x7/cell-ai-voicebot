@@ -69,9 +69,9 @@ export const UNAVAILABLE_TEXT: Record<
     'WhatsApp needs a messaging limit of at least 2,000 conversations a day for calling.',
   not_cloud_api: 'Calling works on Cloud API numbers only.',
   country: "WhatsApp doesn't offer calling for this number's country yet.",
-  // PN: a managed number whose partner can't do calling
+  // PN / WPC: Pinnacle refused calling on this managed number (its words are in lastError)
   provider_unsupported:
-    'The partner can’t carry calls — turn on "Calling on karo (Meta direct)" in Number details.',
+    'Pinnacle refused calling on this number. Ask Pinnacle to enable WhatsApp Voice for it, then Read again.',
   // PMC: the Meta access for a managed number's calls stopped working
   meta_calling_broken:
     'The Meta access for calls stopped working — Number details → Calling → Check / Fix.',
@@ -166,7 +166,18 @@ export const CALL_ERROR_TEXT: Record<string, string> = {
   WALLET_INSUFFICIENT_BALANCE: 'Add money to your wallet to make calls.',
   WALLET_BUDGET_EXCEEDED: 'The monthly call budget is reached. Raise it in Wallet → Settings.',
   RATE_LIMITED: 'Too many tries. Wait a minute and try again.',
+  // WPC: managed numbers (the partner's own words follow when present)
+  WA_PARTNER_CALLING_FAILED: 'Pinnacle refused the calling change.',
+  WA_PROVIDER_UNSUPPORTED: 'Pinnacle refused calling on this number.',
+  WA_PROVIDER_BALANCE_LOW: 'The WhatsApp partner balance is low — contact support.',
 };
+
+/** WPC: codes whose `details[0].message` carries the partner's (Pinnacle's) own words. */
+export const PARTNER_DETAIL_CODES: ReadonlySet<string> = new Set([
+  'WA_PARTNER_CALLING_FAILED',
+  'WA_PROVIDER_UNSUPPORTED',
+  'WA_PROVIDER_ERROR',
+]);
 
 /** SAC-T10: scheduled AI call statuses (Hinglish). */
 export const SCHEDULED_STATUS_LABELS: Record<string, string> = {

@@ -43649,6 +43649,11 @@ export interface components {
       }[];
       syncedAt: string | null;
       lastError: string | null;
+      /**
+       * @description WPC: `partner_write` = a managed number — Pinnacle cannot report call settings, so these are the values last set here
+       * @enum {string|null}
+       */
+      settingsSource: 'meta_read' | 'partner_write' | null;
     };
     WhatsAppCallPermission: {
       /** @enum {string} */
@@ -43676,9 +43681,11 @@ export interface components {
       steps: {
         /** @enum {string} */
         key: 'token' | 'phone' | 'settings' | 'webhook' | 'send' | 'permission';
-        ok: boolean;
+        /** @description `null` = information only */
+        ok: boolean | null;
         detail: string;
         metaCode: number | null;
+        httpStatus?: number | null;
       }[];
     };
     WhatsAppCallingReadiness: {
@@ -43697,7 +43704,8 @@ export interface components {
           | 'last_calls_webhook'
           | 'media'
           | 'prices'
-          | 'meta_direct';
+          | 'meta_direct'
+          | 'partner_calling';
         /** @description null = could not tell */
         ok: boolean | null;
         detail: string;

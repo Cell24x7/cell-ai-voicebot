@@ -163,6 +163,7 @@ const connectLeg = async (
                   metaCode: m.error.metaCode ?? undefined,
                   message: m.error.message,
                   op: m.error.op,
+                  type: m.error.type ?? undefined,
                 }) ?? m.error.message,
             });
         }
@@ -545,7 +546,14 @@ export const onCallEnded = (
   ended: {
     endReason: string | null;
     durationSec: number;
-    error?: { code: string; metaCode: number | null; message: string; op?: string };
+    error?: {
+      code: string;
+      metaCode: number | null;
+      message: string;
+      op?: string;
+      /** WPC: `provider_*` = Pinnacle's answer, not Meta's. */
+      type?: string | null;
+    };
   },
 ): void => {
   const call = store().active;
@@ -566,6 +574,7 @@ export const onCallEnded = (
           metaCode: ended.error.metaCode ?? undefined,
           message: ended.error.message,
           op: ended.error.op,
+          type: ended.error.type ?? undefined,
         }) ?? ended.error.message,
     });
 };

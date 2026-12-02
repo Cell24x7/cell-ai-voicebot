@@ -12,8 +12,15 @@ export const META_CALLING_STEP_LABELS: Record<MetaCallingStepKey, string> = {
   calling_on: 'Calling ON at WhatsApp',
 };
 
+/** WPC: a managed number's calls run over Pinnacle unless Meta direct is on. */
+export const PARTNER_CALLING_EXPLAIN =
+  'Calls Pinnacle ke API (is number ki API key) se chalengi — incoming aur outgoing dono. Meta direct optional hai.';
+
+export const META_DIRECT_OPTIONAL_EXPLAIN =
+  'Optional: sirf calls Meta Graph se chalana (Meta App Review / Multi-Partner Solution chahiye). Pinnacle se calls ke liye iski zaroorat nahi.';
+
 export const META_CALLING_STATUS_LABELS: Record<MetaCalling['status'], string> = {
-  off: 'Calls off (partner)',
+  off: 'Calls via Pinnacle',
   on: 'Calls via Meta',
   error: 'Calls via Meta — stopped',
 };

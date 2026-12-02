@@ -22,14 +22,19 @@ import type { MetaCallingResult, WhatsAppChannel, WhatsAppConfig } from '@/servi
 import { whatsappErrorMessage } from '../labels';
 import { useCheckMetaCalling, useDisableMetaCalling } from '../queries';
 
-import { META_CALLING_METHOD_LABELS, META_CALLING_STATUS_LABELS } from './meta-calling-texts';
+import {
+  META_CALLING_METHOD_LABELS,
+  META_CALLING_STATUS_LABELS,
+  META_DIRECT_OPTIONAL_EXPLAIN,
+  PARTNER_CALLING_EXPLAIN,
+} from './meta-calling-texts';
 import { MetaCallingDialog, MetaCallingSteps } from './MetaCallingDialog';
 import { WebhookChip } from './WebhookCheck';
 
 /**
- * PMC: Number details → Calling of a managed (partner) number — calls over Meta Graph while
- * messages stay on the partner. Off / broken → **Calling on karo (Meta direct)**; on → status,
- * webhook, **Check / Fix**, **Calling off**.
+ * PMC / WPC: Number details → calls of a managed (partner) number. By default the calls run
+ * over Pinnacle (WPC); Meta direct is an optional block (**Calling on karo (Meta direct)**).
+ * On → status, webhook, **Check / Fix**, **Calling off** (back to Pinnacle).
  */
 export function MetaCallingSection({
   channel,
@@ -46,6 +51,7 @@ export function MetaCallingSection({
   const [offOpen, setOffOpen] = useState(false);
   const [turnOff, setTurnOff] = useState(false);
   const [checked, setChecked] = useState<MetaCallingResult | null>(null);
+  const [showOptional, setShowOptional] = useState(false);
   const check = useCheckMetaCalling();
   const disable = useDisableMetaCalling();
   const m = channel.metaCalling;
@@ -68,7 +74,12 @@ export function MetaCallingSection({
   const off = async () => {
     try {
       await disable.mutateAsync({ id: channel.id, turnOffAtWhatsApp: turnOff });
-      enqueueSnackbar('Calling off — calls are back on the partner.', { variant: 'success' });
+      enqueueSnackbar(
+        'Meta direct off — calls ab Pinnacle se chalengi (Calling section se ON karo).',
+        {
+          variant: 'success',
+        },
+      );
       setOffOpen(false);
     } catch (err) {
       enqueueSnackbar(whatsappErrorMessage(toApiError(err)), { variant: 'error' });
@@ -80,7 +91,9 @@ export function MetaCallingSection({
   return (
     <Stack spacing={1} aria-label="Calls via Meta direct" role="region">
       <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
-        <Typography variant="subtitle2">Calls via Meta direct</Typography>
+        <Typography variant="subtitle2">
+          {m.status === 'off' ? 'Calls on this number' : 'Calls via Meta direct'}
+        </Typography>
         <Chip
           size="small"
           variant="outlined"
@@ -91,8 +104,7 @@ export function MetaCallingSection({
       </Stack>
       {m.status === 'off' && (
         <Typography variant="body2" color="text.secondary">
-          Partner (Pinnacle) calls nahi chala sakta. Messages Pinnacle par hi rahenge — sirf calls
-          Meta se chalengi.
+          {PARTNER_CALLING_EXPLAIN}
         </Typography>
       )}
       {m.status === 'error' && m.error && (
@@ -114,9 +126,18 @@ export function MetaCallingSection({
       {checked && <MetaCallingSteps steps={checked.steps} />}
       {canManage && (
         <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap' }}>
-          {m.status !== 'on' && (
+          {m.status === 'error' && (
             <Button size="small" variant="contained" onClick={() => setOpen(true)}>
               Calling on karo (Meta direct)
+            </Button>
+          )}
+          {m.status === 'off' && (
+            <Button
+              size="small"
+              aria-expanded={showOptional}
+              onClick={() => setShowOptional((v) => !v)}
+            >
+              Optional: calls via Meta direct
             </Button>
           )}
           {m.status !== 'off' && (
@@ -131,6 +152,18 @@ export function MetaCallingSection({
           )}
         </Stack>
       )}
+      {canManage && m.status === 'off' && showOptional && (
+        <Stack spacing={1} sx={{ pl: 1 }}>
+          <Typography variant="body2" color="text.secondary">
+            {META_DIRECT_OPTIONAL_EXPLAIN}
+          </Typography>
+          <div>
+            <Button size="small" variant="outlined" onClick={() => setOpen(true)}>
+              Calling on karo (Meta direct)
+            </Button>
+          </div>
+        </Stack>
+      )}
       {open && (
         <MetaCallingDialog channel={channel} config={config} onClose={() => setOpen(false)} />
       )}
@@ -138,7 +171,8 @@ export function MetaCallingSection({
         <DialogTitle>Calling off (Meta direct)?</DialogTitle>
         <DialogContent>
           <Typography variant="body2">
-            Is number par calls nahi aayengi / jayengi. Messages Pinnacle par chalte rahenge.
+            Calls wapas Pinnacle par chalengi — Calling section se ON karne tak calling off rahegi.
+            Messages Pinnacle par chalte rahenge.
           </Typography>
           <FormControlLabel
             control={<Checkbox checked={turnOff} onChange={(e) => setTurnOff(e.target.checked)} />}

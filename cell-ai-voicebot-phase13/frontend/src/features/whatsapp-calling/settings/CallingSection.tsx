@@ -27,6 +27,7 @@ import type { WhatsAppCallingSettings } from '@/services/api/types';
 import { todayIn } from '../call-hours';
 import {
   CALL_ERROR_TEXT,
+  PARTNER_DETAIL_CODES,
   CALLING_STATUS_LABELS,
   restrictionText,
   unavailableText,
@@ -43,7 +44,7 @@ import {
 
 import { CallHoursEditor } from './CallHoursEditor';
 import { CallingReadiness } from './CallingReadiness';
-import { DIAGNOSE_STEP_LABELS } from './diagnose-labels';
+import { diagnoseLabel } from './diagnose-labels';
 import { CALLING_FORM_LIMITS, draftOf, settingsPatch, settingsProblems, type Draft } from './form';
 import { IncomingAnswerFields } from './IncomingAnswerFields';
 import { firstBlocking } from './readiness';
@@ -51,9 +52,14 @@ import { StopAiCallsButton } from './StopAiCallsButton';
 
 const errorText = (err: unknown) => {
   const e = toApiError(err);
-  return (
-    (e.kind === 'http' && e.code ? CALL_ERROR_TEXT[e.code] : undefined) ?? getErrorMessage(err)
-  );
+  const base =
+    (e.kind === 'http' && e.code ? CALL_ERROR_TEXT[e.code] : undefined) ?? getErrorMessage(err);
+  // WPC: Pinnacle's own words (masked by the server) after our text
+  const partner =
+    e.kind === 'http' && e.code && PARTNER_DETAIL_CODES.has(e.code)
+      ? e.details[0]?.message
+      : undefined;
+  return partner ? `${base} Pinnacle: ${partner}` : base;
 };
 
 /** Numbers drawer → "Calling": switch, call icon, call hours, callback, inbound routing. */
@@ -108,6 +114,10 @@ function CallingForm({
   const save = useUpdateCallingSettings(channelId);
   const sync = useSyncCallingSettings(channelId);
   const unavailable = settings.status === 'unavailable';
+  // WPC: a managed number — Pinnacle has no read of call settings, so these were set here
+  const partnerWrite = settings.settingsSource === 'partner_write';
+  // Pinnacle's Test calling API has information-only steps (`ok: null`)
+  const partnerChecks = partnerWrite || (diagnose.data?.steps.some((s) => s.ok === null) ?? false);
   const enabled = settings.status === 'enabled';
   const editable = canManage && !unavailable;
   const candidates = useRingCandidates(editable && draft.inbound.ringUserIds !== null);
@@ -145,7 +155,9 @@ function CallingForm({
         />
         {settings.syncedAt && (
           <Typography variant="caption" color="text.secondary">
-            Read from WhatsApp <RelativeTime value={settings.syncedAt} />
+            {partnerWrite ? 'Set from here ' : 'Read from WhatsApp '}
+            <RelativeTime value={settings.syncedAt} />
+            {partnerWrite ? " — Pinnacle can't report call settings" : ''}
           </Typography>
         )}
         {canManage && (
@@ -155,7 +167,12 @@ function CallingForm({
             onClick={() =>
               sync.mutate(undefined, {
                 onSuccess: () =>
-                  enqueueSnackbar('Call settings read from WhatsApp', { variant: 'info' }),
+                  enqueueSnackbar(
+                    partnerWrite
+                      ? 'Pinnacle key and webhook checked'
+                      : 'Call settings read from WhatsApp',
+                    { variant: 'info' },
+                  ),
               })
             }
           >
@@ -206,9 +223,13 @@ function CallingForm({
           {diagnose.data && (
             <Stack spacing={1} sx={{ mt: 2 }}>
               {diagnose.data.steps.map((step) => (
-                <Alert key={step.key} severity={step.ok ? 'success' : 'warning'}>
-                  {DIAGNOSE_STEP_LABELS[step.key] ?? step.key}: {step.detail}
-                  {step.metaCode ? ` (Meta ${step.metaCode})` : ''}
+                <Alert
+                  key={step.key}
+                  severity={step.ok === null ? 'info' : step.ok ? 'success' : 'warning'}
+                >
+                  {diagnoseLabel(step.key, partnerChecks)}: {step.detail}
+                  {step.httpStatus ? ` (HTTP ${String(step.httpStatus)})` : ''}
+                  {step.metaCode && !partnerChecks ? ` (Meta ${String(step.metaCode)})` : ''}
                 </Alert>
               ))}
             </Stack>

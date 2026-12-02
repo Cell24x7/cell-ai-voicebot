@@ -4,6 +4,15 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+### Fixed
+
+- **Calls via Pinnacle on managed numbers (WPC)** — 2026-12-03
+  - Number details: chip **Calls via Pinnacle**; Meta direct moved under "Optional: calls via Meta direct".
+  - Calling card on a managed number: "Set from here — Pinnacle can't report call settings"; turning calling on works without Meta direct; Pinnacle's own words on a refusal.
+  - Readiness: **Calls via Pinnacle** (must-have), Meta direct shown as optional.
+  - Test calling API: Pinnacle step names, information-only steps, HTTP status.
+  - Call popup / call details label partner errors "Pinnacle" (no Meta App Review hint).
+
 ### Added
 
 - **Templates by API key (TPL)** — 2026-11-26: the API key scope `templates:write`; templates made with a key show "Created by API key"; the Webhooks event list has `template.status_changed` (and the scheduled-call events).

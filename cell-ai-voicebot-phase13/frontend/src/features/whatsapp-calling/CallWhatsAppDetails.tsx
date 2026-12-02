@@ -16,6 +16,8 @@ import { teamApi } from '@/services/api/team';
 import type { Call } from '@/services/api/types';
 import { formatInAccountTz } from '@/utils/datetime';
 
+import { isPartnerErrorType } from './meta-error';
+
 /** Meta's call events in words (ids, statuses only — never SDP). */
 const TIMELINE_LABELS: Record<string, string> = {
   queued: 'Call created',
@@ -75,7 +77,8 @@ export function CallWhatsAppDetails({ call, timezone }: { call: Call; timezone: 
             }
           >
             <strong>
-              Meta error{metaError.op ? ` · ${metaError.op}` : ''}
+              {isPartnerErrorType(metaError.type) ? 'Pinnacle error' : 'Meta error'}
+              {metaError.op ? ` · ${metaError.op}` : ''}
               {metaError.metaCode
                 ? ` · ${metaError.metaCode}${metaError.metaSubcode ? `/${metaError.metaSubcode}` : ''}`
                 : ''}

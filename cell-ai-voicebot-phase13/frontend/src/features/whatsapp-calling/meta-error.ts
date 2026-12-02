@@ -3,7 +3,13 @@ import type { ApiError, ApiErrorDetail } from '@/services/api/errors';
 type MetaErrorShape = Partial<Pick<ApiErrorDetail, 'metaCode' | 'metaSubcode' | 'fbtraceId'>> & {
   op?: string;
   message?: string;
+  /** WPC: `provider_*` = the partner's (Pinnacle's) answer. */
+  type?: string;
 };
+
+/** WPC: an error that came from Pinnacle (managed number), not from Meta. */
+export const isPartnerErrorType = (type: string | null | undefined): boolean =>
+  Boolean(type?.startsWith('provider_'));
 
 const knownHint = (code: number | undefined): string | undefined => {
   if (code === 131009 || code === 100)
@@ -28,6 +34,10 @@ export const metaErrorText = (
   const subcode = shape.metaSubcode ?? detail?.metaSubcode;
   const op = shape.op ?? detail?.op;
   const message = detail?.message || shape.message;
+  // WPC: Pinnacle's own words — no Meta code / Meta App Review hint
+  if (isPartnerErrorType(shape.type)) {
+    return [`Pinnacle${op ? ` (${op})` : ''}`, message].filter(Boolean).join(': ');
+  }
   const title =
     code === undefined
       ? 'Meta error'

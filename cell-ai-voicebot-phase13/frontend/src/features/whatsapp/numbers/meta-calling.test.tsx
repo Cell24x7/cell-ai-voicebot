@@ -72,7 +72,12 @@ describe('Calling on karo (Meta direct) — PMC-T8', () => {
       steps: steps(),
     });
     show(managed());
-    expect(screen.getByText('Calls off (partner)')).toBeVisible();
+    expect(screen.getByText('Calls via Pinnacle')).toBeVisible();
+    expect(screen.getByText(/Calls Pinnacle ke API/)).toBeVisible();
+    // the Meta direct button stays folded away until asked for
+    expect(screen.queryByRole('button', { name: 'Calling on karo (Meta direct)' })).toBeNull();
+    // WPC: Meta direct is an optional block (calls run over Pinnacle by default)
+    await userEvent.click(screen.getByRole('button', { name: 'Optional: calls via Meta direct' }));
     await userEvent.click(screen.getByRole('button', { name: 'Calling on karo (Meta direct)' }));
     const dialog = await screen.findByRole('dialog', { name: 'Calling on karo (Meta direct)' });
     expect(within(dialog).getByText(/credit line Pinnacle par hi rahenge/)).toBeVisible();
@@ -99,6 +104,8 @@ describe('Calling on karo (Meta direct) — PMC-T8', () => {
       steps: steps(false),
     });
     show(managed());
+    // WPC: Meta direct is an optional block (calls run over Pinnacle by default)
+    await userEvent.click(screen.getByRole('button', { name: 'Optional: calls via Meta direct' }));
     await userEvent.click(screen.getByRole('button', { name: 'Calling on karo (Meta direct)' }));
     const dialog = await screen.findByRole('dialog', { name: 'Calling on karo (Meta direct)' });
     await userEvent.click(within(dialog).getByRole('button', { name: 'Continue with Facebook' }));
@@ -133,6 +140,8 @@ describe('Calling on karo (Meta direct) — PMC-T8', () => {
       steps: steps(),
     });
     show(managed());
+    // WPC: Meta direct is an optional block (calls run over Pinnacle by default)
+    await userEvent.click(screen.getByRole('button', { name: 'Optional: calls via Meta direct' }));
     await userEvent.click(screen.getByRole('button', { name: 'Calling on karo (Meta direct)' }));
     const dialog = await screen.findByRole('dialog', { name: 'Calling on karo (Meta direct)' });
     await userEvent.click(within(dialog).getByText(/Advanced \(superadmin\)/));

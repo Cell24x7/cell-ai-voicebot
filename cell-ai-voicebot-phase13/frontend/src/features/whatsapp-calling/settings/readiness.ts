@@ -14,8 +14,10 @@ export const READINESS_LABELS: Record<ReadinessItem['key'], string> = {
   last_calls_webhook: 'Last call event',
   media: 'Call audio on our server',
   prices: 'Calling prices',
-  // PMC: managed numbers only
-  meta_direct: 'Calls via Meta direct',
+  // PMC: managed numbers only (optional since WPC)
+  meta_direct: 'Calls via Meta direct (optional)',
+  // WPC: managed numbers — calls over Pinnacle's API
+  partner_calling: 'Calls via Pinnacle',
 };
 
 /** Items that keep calling off while they fail (backend `BLOCKING_KEYS`). */
@@ -24,7 +26,8 @@ export const BLOCKING: readonly ReadinessItem['key'][] = [
   'messaging_limit',
   'calls_webhook',
   'media',
-  'meta_direct',
+  // WPC: Pinnacle calls are enough; Meta direct is optional
+  'partner_calling',
 ];
 
 /** The first failing must-have item, or null. */

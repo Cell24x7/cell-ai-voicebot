@@ -24,7 +24,14 @@ export type MediaServerMessage =
       reason: string;
       durationSec: number;
       costMicros: number;
-      error?: { code: string; metaCode: number | null; message: string; op?: string };
+      error?: {
+        code: string;
+        metaCode: number | null;
+        message: string;
+        op?: string;
+        /** WPC: `provider_*` = Pinnacle's answer. */
+        type?: string | null;
+      };
     }
   | { type: 'error'; code: string };
 

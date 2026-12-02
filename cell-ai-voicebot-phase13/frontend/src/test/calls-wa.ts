@@ -26,6 +26,7 @@ export const fakeCallingSettings = (
   restrictions: [],
   syncedAt: '2026-10-25T08:00:00.000Z',
   lastError: null,
+  settingsSource: 'meta_read',
   ...overrides,
 });
 

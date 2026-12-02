@@ -29,7 +29,14 @@ export interface ActiveWaCall {
   ended: {
     reason: string;
     durationSec: number;
-    error?: { code: string; metaCode: number | null; message: string; op?: string };
+    error?: {
+      code: string;
+      metaCode: number | null;
+      message: string;
+      op?: string;
+      /** WPC: `provider_*` = Pinnacle's answer, not Meta's. */
+      type?: string | null;
+    };
   } | null;
 }
 
