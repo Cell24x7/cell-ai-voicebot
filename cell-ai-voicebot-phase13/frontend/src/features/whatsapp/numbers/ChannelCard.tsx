@@ -37,7 +37,7 @@ import {
   useSyncChannel,
 } from '../queries';
 
-import { META_CALLING_STATUS_LABELS } from './meta-calling-texts';
+import { META_CALLING_STATUS_LABELS, META_EVENTS_STATUS_LABELS } from './meta-calling-texts';
 import { DISCONNECT_TEXT, WHATSAPP_MANAGER_URL } from './texts';
 import { WebhookChip, WebhookFixButton } from './WebhookCheck';
 
@@ -244,7 +244,11 @@ export function ChannelCard({
                     ? 'error'
                     : 'default'
               }
-              label={META_CALLING_STATUS_LABELS[channel.metaCalling.status]}
+              label={
+                (channel.metaCalling.mode === 'events'
+                  ? META_EVENTS_STATUS_LABELS
+                  : META_CALLING_STATUS_LABELS)[channel.metaCalling.status]
+              }
             />
           )}
           {!channel.managed && status !== 'disconnected' && (

@@ -280,6 +280,29 @@ describe('Call events Meta se lo (WCE)', () => {
     );
   });
 
+  it('the number card says "Call events via Meta", not "Calls via Meta"', () => {
+    signInAs('owner');
+    renderWithProviders({
+      routes: [
+        {
+          path: '/',
+          element: (
+            <ChannelCard
+              channel={eventsOn()}
+              canManage
+              onDetails={vi.fn()}
+              onRename={vi.fn()}
+              onPin={vi.fn()}
+              onReconnect={vi.fn()}
+            />
+          ),
+        },
+      ],
+    });
+    expect(screen.getByText('Call events via Meta')).toBeVisible();
+    expect(screen.queryByText('Calls via Meta')).toBeNull();
+  });
+
   it('on: its own labels; off never turns calling off at WhatsApp', async () => {
     signInAs('owner');
     vi.mocked(whatsappApi.disableMetaCalling).mockResolvedValue({
