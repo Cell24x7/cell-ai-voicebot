@@ -91,7 +91,11 @@ export const useSyncCallingSettings = (channelId: string) => {
   const client = useQueryClient();
   return useMutation({
     mutationFn: () => whatsappCallingApi.syncSettings(channelId),
-    onSuccess: (settings) => storeSettings(client, settings),
+    onSuccess: (settings) => {
+      storeSettings(client, settings);
+      // the checklist reads the same row (WPC: a Read again can clear a stale lock)
+      void client.invalidateQueries({ queryKey: callingKeys.readiness(channelId) });
+    },
   });
 };
 

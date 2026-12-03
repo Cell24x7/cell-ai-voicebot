@@ -32,6 +32,7 @@ import {
   restrictionText,
   unavailableText,
 } from '../labels';
+import { metaErrorText } from '../meta-error';
 import { PermissionTemplateNotice } from '../panel/PermissionTemplates';
 import {
   useCallingReadiness,
@@ -52,6 +53,14 @@ import { StopAiCallsButton } from './StopAiCallsButton';
 
 const errorText = (err: unknown) => {
   const e = toApiError(err);
+  // WPC: Meta's own code and words (e.g. relayed by Pinnacle), not just "Meta returned an error"
+  if (
+    e.kind === 'http' &&
+    (e.code === 'META_API_ERROR' || e.details.some((d) => d.metaCode !== undefined))
+  ) {
+    const meta = metaErrorText(e);
+    if (meta) return meta;
+  }
   const base =
     (e.kind === 'http' && e.code ? CALL_ERROR_TEXT[e.code] : undefined) ?? getErrorMessage(err);
   // WPC: Pinnacle's own words (masked by the server) after our text

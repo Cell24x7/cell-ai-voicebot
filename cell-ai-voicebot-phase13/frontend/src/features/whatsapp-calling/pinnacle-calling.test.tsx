@@ -114,6 +114,44 @@ describe('calls via Pinnacle (WPC)', () => {
     ).toBeInTheDocument();
   });
 
+  it("turning calling on: Meta's own code and words (relayed by Pinnacle), not just a generic line", async () => {
+    api.updateSettings.mockRejectedValue(
+      new ApiError({
+        status: 502,
+        code: 'META_API_ERROR',
+        message: 'Meta returned an error.',
+        kind: 'http',
+        details: [
+          {
+            path: 'meta',
+            message: 'Invalid parameter call_hours',
+            metaCode: 100,
+            op: 'settings.update',
+          },
+        ],
+      }),
+    );
+    show();
+    const s = await section();
+    await userEvent.click(within(s).getByRole('switch', { name: 'WhatsApp calling' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Turn on WhatsApp calling?' });
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Turn on' }));
+    expect(
+      await within(s).findByText(/Meta 100 \(settings.update\): Invalid parameter call_hours/),
+    ).toBeInTheDocument();
+  });
+
+  it('Read again refreshes the readiness checklist too', async () => {
+    api.syncSettings.mockResolvedValue(
+      fakeCallingSettings({ status: 'disabled', settingsSource: 'partner_write' }),
+    );
+    show();
+    const s = await section();
+    await waitFor(() => expect(api.readiness).toHaveBeenCalledTimes(1));
+    await userEvent.click(within(s).getByRole('button', { name: 'Read again' }));
+    await waitFor(() => expect(api.readiness).toHaveBeenCalledTimes(2));
+  });
+
   it('Pinnacle refused calling: what to do, its words, and the blocking readiness item', async () => {
     api.getSettings.mockResolvedValue(
       fakeCallingSettings({

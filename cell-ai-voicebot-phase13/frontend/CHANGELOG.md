@@ -12,6 +12,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
   - Readiness: **Calls via Pinnacle** (must-have), Meta direct shown as optional.
   - Test calling API: Pinnacle step names, information-only steps, HTTP status.
   - Call popup / call details label partner errors "Pinnacle" (no Meta App Review hint).
+  - Live follow-up (3 Dec): the calling card shows Meta's code and words on a refused change; Read again refreshes the readiness checklist.
 
 ### Added
 
