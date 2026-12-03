@@ -19,6 +19,19 @@ export const PARTNER_CALLING_EXPLAIN =
 export const META_DIRECT_OPTIONAL_EXPLAIN =
   'Optional: sirf calls Meta Graph se chalana (Meta App Review / Multi-Partner Solution chahiye). Pinnacle se calls ke liye iski zaroorat nahi.';
 
+/** WCE: Pinnacle doesn't relay `calls` — our Meta app receives them, actions stay on Pinnacle. */
+export const META_EVENTS_EXPLAIN =
+  'Agar call aane par ring hoti hai lekin yahan card nahi aata, to Pinnacle call events forward nahi kar raha. Is option se call events Meta se seedhe hum tak aayenge; Accept, Call aur settings Pinnacle ki API key se hi chalenge (Meta App Review ki zaroorat nahi).';
+
+export const META_EVENTS_DIALOG_EXPLAIN =
+  'Hamara Meta app is WhatsApp account ke call events (webhook) sunega. Calls ka Accept / Call / Reject aur calling settings Pinnacle se hi chalenge. Messages, templates, campaigns aur credit line Pinnacle par hi rahenge.';
+
+export const META_EVENTS_STATUS_LABELS: Record<MetaCalling['status'], string> = {
+  off: 'Calls via Pinnacle',
+  on: 'Call events via Meta',
+  error: 'Call events via Meta — stopped',
+};
+
 export const META_CALLING_STATUS_LABELS: Record<MetaCalling['status'], string> = {
   off: 'Calls via Pinnacle',
   on: 'Calls via Meta',

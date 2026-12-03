@@ -43779,6 +43779,11 @@ export interface components {
        * @enum {string}
        */
       status: 'off' | 'on' | 'error';
+      /**
+       * @description `calls` = calls over Meta Graph; `events` = only the call webhooks come from Meta, call actions and settings stay on the partner
+       * @enum {string}
+       */
+      mode: 'calls' | 'events';
       /** @enum {string|null} */
       method: 'embedded_signup' | 'system_user_token' | null;
       tokenLast4: string | null;
@@ -44731,10 +44736,20 @@ export interface components {
           wabaId?: string;
           /** @example 106540352242922 */
           phoneNumberId?: string;
+          /**
+           * @description `calls` (default) = calls over Meta Graph; `events` = only receive call webhooks from Meta, calls stay on the partner
+           * @enum {string}
+           */
+          mode?: 'calls' | 'events';
         }
       | {
           /** @description A System User access token with this WABA (platform team only: admin route or superadmin full access) */
           accessToken: string;
+          /**
+           * @description `calls` (default) = calls over Meta Graph; `events` = only receive call webhooks from Meta, calls stay on the partner
+           * @enum {string}
+           */
+          mode?: 'calls' | 'events';
         };
     WhatsAppMetaCallingOffInput: {
       /** @description Also turn calling off at WhatsApp (default false) */

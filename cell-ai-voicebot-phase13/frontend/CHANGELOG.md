@@ -6,6 +6,10 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ### Fixed
 
+- **Incoming calls on a managed number: call events from Meta (WCE)** — 2026-12-03
+  - Number details → Calls on this number: new **Call events Meta se lo** (popup or System User token, `mode: events`) for when Pinnacle doesn't forward call events (phone rings, no card here).
+  - Accept / Call / settings stay on Pinnacle; own labels ("Call events via Meta"), and turning it off never turns calling off at WhatsApp.
+
 - **Calls via Pinnacle on managed numbers (WPC)** — 2026-12-03
   - Number details: chip **Calls via Pinnacle**; Meta direct moved under "Optional: calls via Meta direct".
   - Calling card on a managed number: "Set from here — Pinnacle can't report call settings"; turning calling on works without Meta direct; Pinnacle's own words on a refusal.

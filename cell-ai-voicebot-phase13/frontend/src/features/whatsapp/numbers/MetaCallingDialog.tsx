@@ -22,6 +22,7 @@ import { callingKeys } from '@/features/whatsapp-calling/keys';
 import { toApiError } from '@/services/api/errors';
 import type {
   MetaCallingInput,
+  MetaCallingMode,
   MetaCallingResult,
   WhatsAppChannel,
   WhatsAppConfig,
@@ -32,7 +33,11 @@ import { whatsappErrorMessage } from '../labels';
 import { useEnableMetaCalling } from '../queries';
 import { TestSignupDialog } from '../TestSignupDialog';
 
-import { META_CALLING_EXPLAIN, META_CALLING_STEP_LABELS } from './meta-calling-texts';
+import {
+  META_CALLING_EXPLAIN,
+  META_CALLING_STEP_LABELS,
+  META_EVENTS_DIALOG_EXPLAIN,
+} from './meta-calling-texts';
 
 type Step = 'explain' | 'signing' | 'saving' | 'result' | 'error';
 
@@ -61,11 +66,16 @@ export function MetaCallingDialog({
   channel,
   config,
   onClose,
+  mode = 'calls',
 }: {
   channel: WhatsAppChannel;
   config: WhatsAppConfig;
   onClose: () => void;
+  /** WCE: `events` = only the call webhooks from Meta; actions stay on Pinnacle. */
+  mode?: MetaCallingMode;
 }) {
+  const events = mode === 'events';
+  const title = events ? 'Call events Meta se lo' : 'Calling on karo (Meta direct)';
   const [step, setStep] = useState<Step>('explain');
   const [message, setMessage] = useState<string | null>(null);
   const [result, setResult] = useState<MetaCallingResult | null>(null);
@@ -81,7 +91,10 @@ export function MetaCallingDialog({
   const send = async (body: MetaCallingInput) => {
     setStep('saving');
     try {
-      const r = await save.mutateAsync({ id: channel.id, body });
+      const r = await save.mutateAsync({
+        id: channel.id,
+        body: events ? { ...body, mode: 'events' } : body,
+      });
       setResult(r);
       setStep('result');
     } catch (err) {
@@ -134,11 +147,11 @@ export function MetaCallingDialog({
         fullWidth
         maxWidth="sm"
       >
-        <DialogTitle>Calling on karo (Meta direct)</DialogTitle>
+        <DialogTitle>{title}</DialogTitle>
         <DialogContent>
           {step === 'explain' && (
             <Stack spacing={2}>
-              <Typography>{META_CALLING_EXPLAIN}</Typography>
+              <Typography>{events ? META_EVENTS_DIALOG_EXPLAIN : META_CALLING_EXPLAIN}</Typography>
               <Typography variant="body2" color="text.secondary">
                 Meta ki window mein yahi WhatsApp account aur number chunein ({number}
                 {last4 ? ` — …${last4}` : ''}).
@@ -182,14 +195,20 @@ export function MetaCallingDialog({
           {step === 'saving' && (
             <Stack spacing={2} sx={{ alignItems: 'center', py: 3 }} role="status">
               <CircularProgress aria-label="Turning calling on" />
-              <Typography>Calling on ho rahi hai…</Typography>
+              <Typography>
+                {events ? 'Call events jode ja rahe hain…' : 'Calling on ho rahi hai…'}
+              </Typography>
             </Stack>
           )}
           {step === 'result' && result && (
             <Stack spacing={1}>
               <MetaCallingSteps steps={result.steps} />
               {on ? (
-                <Alert severity="success">Calling on — ab is number par call aayegi.</Alert>
+                <Alert severity="success">
+                  {events
+                    ? 'Call events on — ab call aane par yahan card aayega (Accept Pinnacle se).'
+                    : 'Calling on — ab is number par call aayegi.'}
+                </Alert>
               ) : (
                 <Alert severity="warning">
                   {result.channel.metaCalling.error?.message ??

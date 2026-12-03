@@ -217,8 +217,11 @@ export interface MetaCallingOffResult {
   turnedOffAtWhatsApp: boolean;
   unsubscribed: boolean;
 }
-export type MetaCallingInput =
-  { code: string; wabaId?: string; phoneNumberId?: string } | { accessToken: string };
+/** WCE: `events` = only the call webhooks come from Meta; call actions stay on Pinnacle. */
+export type MetaCallingMode = 'calls' | 'events';
+export type MetaCallingInput = (
+  { code: string; wabaId?: string; phoneNumberId?: string } | { accessToken: string }
+) & { mode?: MetaCallingMode };
 export type WhatsAppChannelDetail = Schemas['WhatsAppChannelDetail'];
 export type WhatsAppChannelList = Schemas['WhatsAppChannelList'];
 export type WhatsAppConnectResult = Schemas['WhatsAppConnectResult'];

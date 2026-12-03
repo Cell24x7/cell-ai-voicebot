@@ -221,3 +221,85 @@ describe('Calling on karo (Meta direct) — PMC-T8', () => {
     expect(screen.getByText('Calls via Meta')).toBeVisible();
   });
 });
+
+describe('Call events Meta se lo (WCE)', () => {
+  const eventsOn = () =>
+    managed({
+      status: 'on',
+      mode: 'events',
+      method: 'embedded_signup',
+      tokenLast4: 'cd34',
+      webhookCheck: { ...fakeChannel().webhookCheck, status: 'ok' },
+    });
+  const eventSteps = () => steps().filter((s) => s.key !== 'calling_on');
+
+  it('off: the button is visible, the signup posts mode "events", the result says Accept via Pinnacle', async () => {
+    signInAs('owner');
+    vi.mocked(whatsappApi.enableMetaCalling).mockResolvedValue({
+      channel: eventsOn(),
+      steps: eventSteps(),
+    });
+    show(managed());
+    expect(screen.getByText(/Pinnacle call events forward nahi kar raha/)).toBeVisible();
+    await userEvent.click(screen.getByRole('button', { name: 'Call events Meta se lo' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Call events Meta se lo' });
+    expect(within(dialog).getByText(/call events \(webhook\) sunega/)).toBeVisible();
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Continue with Facebook' }));
+    const signup = await screen.findByRole('dialog', { name: 'Test signup (Meta is simulated)' });
+    await userEvent.click(within(signup).getByRole('button', { name: 'Finish signup' }));
+    await waitFor(() => expect(whatsappApi.enableMetaCalling).toHaveBeenCalled());
+    const [, body] = vi.mocked(whatsappApi.enableMetaCalling).mock.calls[0]!;
+    expect(body).toMatchObject({ mode: 'events' });
+    expect('code' in body && body.code).toBeTruthy();
+    expect(
+      await screen.findByText(/Call events on — ab call aane par yahan card aayega/),
+    ).toBeVisible();
+    expect(screen.queryByText(/Calling ON at WhatsApp/)).toBeNull();
+  });
+
+  it('a superadmin token is sent with mode "events" too', async () => {
+    fullAccess();
+    vi.mocked(whatsappApi.enableMetaCalling).mockResolvedValue({
+      channel: eventsOn(),
+      steps: eventSteps(),
+    });
+    show(managed());
+    await userEvent.click(screen.getByRole('button', { name: 'Call events Meta se lo' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Call events Meta se lo' });
+    await userEvent.click(within(dialog).getByText(/Advanced \(superadmin\)/));
+    await userEvent.type(
+      within(dialog).getByLabelText('System User token'),
+      'EAAG-system-user-token-123456',
+    );
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Use this token' }));
+    await waitFor(() =>
+      expect(whatsappApi.enableMetaCalling).toHaveBeenCalledWith('wa1', {
+        accessToken: 'EAAG-system-user-token-123456',
+        mode: 'events',
+      }),
+    );
+  });
+
+  it('on: its own labels; off never turns calling off at WhatsApp', async () => {
+    signInAs('owner');
+    vi.mocked(whatsappApi.disableMetaCalling).mockResolvedValue({
+      channel: managed(),
+      turnedOffAtWhatsApp: false,
+      unsubscribed: true,
+    });
+    show(eventsOn());
+    expect(screen.getByText('Call events via Meta')).toBeVisible();
+    expect(screen.getByText(/Accept \/ Call \/ settings Pinnacle ki API key se/)).toBeVisible();
+    await userEvent.click(screen.getByRole('button', { name: 'Meta call events off' }));
+    const confirm = await screen.findByRole('dialog', {
+      name: 'Meta se call events band karein?',
+    });
+    expect(within(confirm).queryByLabelText('Turn calling off at WhatsApp too')).toBeNull();
+    await userEvent.click(within(confirm).getByRole('button', { name: 'Meta call events off' }));
+    await waitFor(() =>
+      expect(whatsappApi.disableMetaCalling).toHaveBeenCalledWith('wa1', {
+        turnOffAtWhatsApp: false,
+      }),
+    );
+  });
+});

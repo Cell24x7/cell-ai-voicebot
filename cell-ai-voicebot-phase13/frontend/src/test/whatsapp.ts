@@ -45,6 +45,7 @@ export const fakeChannel = (overrides: Partial<WhatsAppChannel> = {}): WhatsAppC
   },
   metaCalling: {
     status: 'off',
+    mode: 'calls',
     method: null,
     tokenLast4: null,
     tokenExpiresAt: null,
