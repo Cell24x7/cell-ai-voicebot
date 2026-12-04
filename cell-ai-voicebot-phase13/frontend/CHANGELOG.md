@@ -6,6 +6,9 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ### Fixed
 
+- **Call details timeline: `early_events` and `answer_failed` (WCE live)** — 2026-12-04
+  - Labels for WhatsApp's events that came before the call id and for an audio answer that couldn't be applied (with its SDP shape).
+
 - **Meta 138007 / 138008 (invalid SDP) hint** — 2026-12-04
   - Call popup / details now say "Call audio (SDP) ka format Meta ne mana kiya — support ko bhejein." instead of "WhatsApp ne is number par calling rok rakhi hai."
 

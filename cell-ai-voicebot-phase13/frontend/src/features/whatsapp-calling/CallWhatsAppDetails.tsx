@@ -35,6 +35,9 @@ const TIMELINE_LABELS: Record<string, string> = {
   sdp_shape: 'Call audio offer prepared',
   late_terminate: 'The late call was ended at WhatsApp',
   busy_refused: 'Every line was busy',
+  // WCE live
+  early_events: "WhatsApp's events came before the call id (applied)",
+  answer_failed: "WhatsApp's audio answer could not be applied",
 };
 
 /** Call detail → WhatsApp: direction, who answered / took over, Meta's timeline. */
@@ -122,7 +125,12 @@ export function CallWhatsAppDetails({ call, timezone }: { call: Call; timezone: 
                     {t.event === 'meta_error' && t.data && typeof t.data.metaCode === 'number'
                       ? ` · Meta ${t.data.metaCode}`
                       : ''}
-                    {t.event === 'sdp_shape' && t.data ? ` · ${JSON.stringify(t.data)}` : ''}
+                    {(t.event === 'sdp_shape' ||
+                      t.event === 'answer_failed' ||
+                      t.event === 'connect') &&
+                    t.data
+                      ? ` · ${JSON.stringify(t.data)}`
+                      : ''}
                   </>
                 }
               />
