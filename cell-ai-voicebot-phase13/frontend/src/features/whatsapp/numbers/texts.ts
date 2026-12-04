@@ -20,6 +20,8 @@ export const COEXISTENCE_WARNING =
 export const WHATSAPP_MANAGER_URL = 'https://business.facebook.com/wa/manage/';
 export const DISCONNECT_TEXT =
   'The number keeps working on WhatsApp; this app stops receiving its messages until you connect again.';
+export const DELETE_TEXT =
+  'It leaves this list. Its chats, calls and reports stay. Connecting the same number again brings it back.';
 export const READ_ONLY_HINT = 'Only owners and admins can change WhatsApp numbers.';
 
 export const KIND_LABELS: Record<SimulatorKind, string> = {

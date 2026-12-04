@@ -4,6 +4,11 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+### Added
+
+- **Delete a disconnected WhatsApp number** — 2026-12-04
+  - WhatsApp → Numbers: a disconnected number has **Delete** (owner / admin) with a confirm. It leaves the list; its chats, calls and reports stay; connecting the same number again brings it back.
+
 ### Fixed
 
 - **Call details timeline: `early_events` and `answer_failed` (WCE live)** — 2026-12-04

@@ -144,6 +144,24 @@ export const useCoexistenceSync = () =>
   useChannelMutation((id: string) => whatsappApi.coexistenceSync(id));
 export const useDisconnectChannel = () =>
   useChannelMutation((id: string) => whatsappApi.disconnect(id));
+/** Delete a disconnected number: it leaves the list (its history stays on the server). */
+export const useDeleteChannel = () => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => whatsappApi.remove(id),
+    onSuccess: (_result, id) => {
+      client.setQueryData<WhatsAppChannelList>(whatsappKeys.channels, (list) => {
+        if (!list) return list;
+        const items = list.items.filter((c) => c.id !== id);
+        const counts: Record<string, number> = {};
+        for (const c of items) counts[c.status] = (counts[c.status] ?? 0) + 1;
+        return { ...list, items, counts };
+      });
+      client.removeQueries({ queryKey: whatsappKeys.channel(id) });
+      void client.invalidateQueries({ queryKey: whatsappKeys.channels });
+    },
+  });
+};
 
 /** DEV ONLY — simulated Meta event; the effect arrives through the worker + WS / polling. */
 export const useSimulateEvent = () => {
