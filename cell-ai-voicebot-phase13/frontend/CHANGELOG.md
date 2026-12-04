@@ -6,6 +6,9 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ### Fixed
 
+- **Meta 138007 / 138008 (invalid SDP) hint** — 2026-12-04
+  - Call popup / details now say "Call audio (SDP) ka format Meta ne mana kiya — support ko bhejein." instead of "WhatsApp ne is number par calling rok rakhi hai."
+
 - **Incoming calls on a managed number: call events from Meta (WCE)** — 2026-12-03
   - Number details → Calls on this number: new **Call events Meta se lo** (popup or System User token, `mode: events`) for when Pinnacle doesn't forward call events (phone rings, no card here).
   - Accept / Call / settings stay on Pinnacle; own labels ("Call events via Meta"), and turning it off never turns calling off at WhatsApp.

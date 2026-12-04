@@ -27,6 +27,18 @@ describe('metaErrorText', () => {
     );
   });
 
+  it('live 138008 (invalid SDP) is an audio format problem, not a calling block', () => {
+    const text = metaErrorText({
+      metaCode: 138008,
+      op: 'calls.accept',
+      message: 'Provided SDP is invalid',
+    });
+    expect(text).toBe(
+      'Meta 138008 (calls.accept): Provided SDP is invalid: Call audio (SDP) ka format Meta ne mana kiya — support ko bhejein.',
+    );
+    expect(text).not.toContain('calling rok rakhi hai');
+  });
+
   it('WCF: code 10 (send on behalf) points to App Review / partner solution, not Check / Fix', () => {
     const text = metaErrorText({
       metaCode: 10,

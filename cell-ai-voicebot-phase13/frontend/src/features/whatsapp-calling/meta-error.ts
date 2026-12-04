@@ -18,6 +18,9 @@ const knownHint = (code: number | undefined): string | undefined => {
   if (code === 10 || code === 200)
     return "Meta ne humare app ko is WhatsApp account par calls ki permission nahi di. Meta App Dashboard → App Review mein whatsapp_business_messaging 'Advanced access' chahiye, aur partner (Pinnacle) credit line wale number ke liye Pinnacle ke saath Multi-Partner Solution — Check / Fix se ye theek nahi hoga.";
   if (code === 190) return 'Meta access band — Calls via Meta direct → Check / Fix.';
+  // the call's SDP (audio setup), not a calling block on the number
+  if (code === 138007 || code === 138008)
+    return 'Call audio (SDP) ka format Meta ne mana kiya — support ko bhejein.';
   if (code !== undefined && code >= 138000 && code <= 138999)
     return 'WhatsApp ne is number par calling rok rakhi hai.';
   return undefined;
