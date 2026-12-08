@@ -5,6 +5,7 @@ export const whatsappKeys = {
   channels: ['whatsapp', 'channels'] as const,
   channel: (id: string) => ['whatsapp', 'channel', id] as const,
   profile: (id: string) => ['whatsapp', 'profile', id] as const,
+  adminProfile: (id: string) => ['whatsapp', 'admin', 'profile', id] as const,
   adminStatus: ['whatsapp', 'admin', 'status'] as const,
   adminEvents: (status?: string) => ['whatsapp', 'admin', 'events', status ?? 'all'] as const,
 };

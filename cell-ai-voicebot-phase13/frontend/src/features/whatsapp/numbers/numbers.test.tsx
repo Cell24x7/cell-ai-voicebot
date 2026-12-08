@@ -29,7 +29,6 @@ vi.mock('@/services/api/whatsapp', async (orig) => {
       register: vi.fn(),
       coexistenceSync: vi.fn(),
       disconnect: vi.fn(),
-      remove: vi.fn(),
       simulate: vi.fn(),
     },
   };
@@ -325,46 +324,16 @@ describe('number cards', () => {
     expect(await screen.findByText('Nope')).toBeInTheDocument();
   });
 
-  it('delete: only on a disconnected number; confirm, then it leaves the list', async () => {
-    const live = fakeChannel({ id: 'wa1', label: 'Cell', managed: true });
-    const old = fakeChannel({ id: 'wa2', label: 'Cell24x7', status: 'disconnected' });
-    open([live, old]);
-    expect(
-      within(await card('Cell')).queryByRole('button', { name: 'Delete' }),
-    ).not.toBeInTheDocument();
-    const region = await card('Cell24x7');
-    await userEvent.click(within(region).getByRole('button', { name: 'Delete' }));
-    expect(await screen.findByText(/Its chats, calls and reports stay/)).toBeInTheDocument();
-    await userEvent.click(
-      within(screen.getByRole('dialog')).getByRole('button', { name: 'Cancel' }),
-    );
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-    expect(api.remove).not.toHaveBeenCalled();
-
-    api.remove.mockRejectedValueOnce(
-      httpError(409, 'WHATSAPP_CHANNEL_NOT_READY', 'Disconnect this WhatsApp number first.'),
-    );
-    await userEvent.click(within(region).getByRole('button', { name: 'Delete' }));
-    await userEvent.click(
-      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Delete' }),
-    );
-    expect(await screen.findByText('Disconnect this WhatsApp number first.')).toBeInTheDocument();
-    expect(await card('Cell24x7')).toBeInTheDocument();
-
-    api.remove.mockResolvedValueOnce({ id: 'wa2', deleted: true });
-    api.channels.mockResolvedValue(list([live]));
-    await userEvent.click(within(await card('Cell24x7')).getByRole('button', { name: 'Delete' }));
-    await userEvent.click(
-      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Delete' }),
-    );
-    expect(await screen.findByText('Number deleted')).toBeInTheDocument();
-    expect(api.remove).toHaveBeenLastCalledWith('wa2');
-    await waitFor(() =>
+  it('no Delete for owners: deleting a number is for superadmins', async () => {
+    open([
+      fakeChannel({ id: 'wa1', label: 'Cell' }),
+      fakeChannel({ id: 'wa2', label: 'Cell24x7', status: 'disconnected' }),
+    ]);
+    for (const label of ['Cell', 'Cell24x7']) {
       expect(
-        screen.queryByRole('region', { name: 'WhatsApp number Cell24x7' }),
-      ).not.toBeInTheDocument(),
-    );
-    expect(await card('Cell')).toBeInTheDocument();
+        within(await card(label)).queryByRole('button', { name: 'Delete' }),
+      ).not.toBeInTheDocument();
+    }
   });
 
   it('PIN needed → Enter PIN (wrong, then right)', async () => {

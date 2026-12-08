@@ -201,9 +201,6 @@ export const whatsappApi = {
     ),
   disconnect: (id: string) =>
     unwrap(apiClient.post<SuccessEnvelope<WhatsAppChannel>>(channel(id, '/disconnect'))),
-  /** Only a disconnected number; its chats / calls history stays. */
-  remove: (id: string) =>
-    unwrap(apiClient.delete<SuccessEnvelope<{ id: string; deleted: true }>>(channel(id))),
   /** Business profile on WhatsApp (Phase 10). */
   profile: (id: string) =>
     unwrap(apiClient.get<SuccessEnvelope<WhatsAppBusinessProfile>>(channel(id, '/profile'))),

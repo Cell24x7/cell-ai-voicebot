@@ -1,6 +1,7 @@
 import { apiClient, unwrap } from './client';
 import type {
   MetaWebhookEventRow,
+  WhatsAppBusinessProfile,
   SuccessEnvelope,
   WebhookFixResult,
   WhatsAppAdminStatus,
@@ -9,6 +10,7 @@ import type {
   WhatsAppMetaPayer,
   AdminMetaCallError,
 } from './types';
+import type { BusinessProfilePatch } from './whatsapp';
 
 /** PN: a number onboarded at the partner (Pinnacle) — what the partner panel shows. */
 export interface ManagedNumberInput {
@@ -54,6 +56,33 @@ export const adminWhatsappApi = {
       apiClient.post<SuccessEnvelope<WhatsAppChannel>>(
         `/admin/whatsapp/channels/${channelId}/disconnect`,
         { reason },
+      ),
+    ),
+  /** Superadmin: the name in this app of any account's number. */
+  renameChannel: (channelId: string, label: string) =>
+    unwrap(
+      apiClient.patch<SuccessEnvelope<WhatsAppChannel>>(`/admin/whatsapp/channels/${channelId}`, {
+        label,
+      }),
+    ),
+  /** Superadmin: delete any number (an active one is disconnected first); history stays. */
+  deleteChannel: (channelId: string) =>
+    unwrap(
+      apiClient.delete<SuccessEnvelope<{ id: string; deleted: true; disconnected: boolean }>>(
+        `/admin/whatsapp/channels/${channelId}`,
+      ),
+    ),
+  profile: (channelId: string) =>
+    unwrap(
+      apiClient.get<SuccessEnvelope<WhatsAppBusinessProfile>>(
+        `/admin/whatsapp/channels/${channelId}/profile`,
+      ),
+    ),
+  updateProfile: (channelId: string, patch: BusinessProfilePatch) =>
+    unwrap(
+      apiClient.patch<SuccessEnvelope<WhatsAppBusinessProfile>>(
+        `/admin/whatsapp/channels/${channelId}/profile`,
+        patch,
       ),
     ),
   setBilling: (accountId: string, metaPayer: WhatsAppMetaPayer) =>

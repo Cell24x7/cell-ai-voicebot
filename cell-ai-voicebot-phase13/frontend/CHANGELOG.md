@@ -6,8 +6,11 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ### Added
 
-- **Delete a disconnected WhatsApp number** — 2026-12-04
-  - WhatsApp → Numbers: a disconnected number has **Delete** (owner / admin) with a confirm. It leaves the list; its chats, calls and reports stay; connecting the same number again brings it back.
+- **Superadmin: edit or delete any WhatsApp number** — 2026-12-08
+  - Superadmin → account → WhatsApp: every number (connected or not) has **Edit** and **Delete**.
+  - Edit: the name in this app, and the business profile (about, description, address, e-mail, websites, category) while the number is connected. Meta's display name is shown, not editable.
+  - Delete: a confirm (a connected number is disconnected first). It leaves the account's list and the superadmin's; chats, calls and reports stay; connecting the same number again brings it back.
+  - Owners / admins no longer see **Delete** on their numbers (the 4 Dec button is removed).
 
 ### Fixed
 

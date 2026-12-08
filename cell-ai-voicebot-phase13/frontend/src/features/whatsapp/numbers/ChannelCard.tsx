@@ -31,7 +31,6 @@ import {
 } from '../labels';
 import {
   useCoexistenceSync,
-  useDeleteChannel,
   useDisconnectChannel,
   useRegisterPin,
   useRetrySetup,
@@ -39,7 +38,7 @@ import {
 } from '../queries';
 
 import { META_CALLING_STATUS_LABELS, META_EVENTS_STATUS_LABELS } from './meta-calling-texts';
-import { DELETE_TEXT, DISCONNECT_TEXT, WHATSAPP_MANAGER_URL } from './texts';
+import { DISCONNECT_TEXT, WHATSAPP_MANAGER_URL } from './texts';
 import { WebhookChip, WebhookFixButton } from './WebhookCheck';
 
 const RETRYABLE_SYNC = new Set(['not_requested', 'failed', 'declined']);
@@ -156,7 +155,6 @@ export function ChannelCard({
   const sync = useSyncChannel();
   const retry = useRetrySetup();
   const disconnect = useDisconnectChannel();
-  const remove = useDeleteChannel();
   const register = useRegisterPin();
   const fail = (err: unknown) =>
     enqueueSnackbar(whatsappErrorMessage(toApiError(err)), { variant: 'error' });
@@ -168,12 +166,7 @@ export function ChannelCard({
 
   const { status } = channel;
   const needsPin = status === 'action_needed' && channel.statusReason?.code === 'pin_required';
-  const working =
-    sync.isPending ||
-    retry.isPending ||
-    disconnect.isPending ||
-    remove.isPending ||
-    register.isPending;
+  const working = sync.isPending || retry.isPending || disconnect.isPending || register.isPending;
   /** Not registered on WhatsApp yet (Meta shows "Pending"): register with the saved PIN. */
   const onRegister = () =>
     register.mutate(
@@ -212,20 +205,6 @@ export function ChannelCard({
     if (!ok) return;
     disconnect.mutate(channel.id, {
       onSuccess: () => enqueueSnackbar('Number disconnected', { variant: 'success' }),
-      onError: fail,
-    });
-  };
-
-  const onDelete = async () => {
-    const ok = await confirm({
-      title: `Delete ${channel.label}?`,
-      message: DELETE_TEXT,
-      confirmText: 'Delete',
-      destructive: true,
-    });
-    if (!ok) return;
-    remove.mutate(channel.id, {
-      onSuccess: () => enqueueSnackbar('Number deleted', { variant: 'success' }),
       onError: fail,
     });
   };
@@ -367,11 +346,6 @@ export function ChannelCard({
                 onClick={() => void onDisconnect()}
               >
                 Disconnect
-              </Button>
-            )}
-            {status === 'disconnected' && (
-              <Button size="small" color="error" disabled={working} onClick={() => void onDelete()}>
-                Delete
               </Button>
             )}
           </>

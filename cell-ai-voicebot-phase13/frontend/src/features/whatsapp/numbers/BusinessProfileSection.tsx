@@ -28,10 +28,20 @@ const draftOf = (p: WhatsAppBusinessProfile): ProfileDraft => ({
   vertical: p.vertical ?? 'UNDEFINED',
 });
 
-/** Numbers drawer → "Business profile" (whatsapp.manage edits; others read). */
-export function BusinessProfileSection({ channelId }: { channelId: string }) {
-  const profile = useBusinessProfile(channelId);
-  const canEdit = useCanManageWhatsApp();
+/**
+ * Numbers drawer → "Business profile" (whatsapp.manage edits; others read).
+ * `admin`: the superadmin's edit dialog (admin routes; no photo upload there).
+ */
+export function BusinessProfileSection({
+  channelId,
+  admin = false,
+}: {
+  channelId: string;
+  admin?: boolean;
+}) {
+  const profile = useBusinessProfile(channelId, admin);
+  const canManage = useCanManageWhatsApp();
+  const canEdit = admin || canManage;
   return (
     <Stack spacing={1} component="section" aria-label="Business profile">
       <Typography variant="subtitle2">Business profile</Typography>
@@ -45,6 +55,7 @@ export function BusinessProfileSection({ channelId }: { channelId: string }) {
           channelId={channelId}
           profile={profile.data}
           canEdit={canEdit}
+          admin={admin}
         />
       )}
     </Stack>
@@ -55,13 +66,15 @@ function ProfileForm({
   channelId,
   profile,
   canEdit,
+  admin,
 }: {
   channelId: string;
   profile: WhatsAppBusinessProfile;
   canEdit: boolean;
+  admin: boolean;
 }) {
   const [draft, setDraft] = useState(() => draftOf(profile));
-  const save = useUpdateBusinessProfile(channelId);
+  const save = useUpdateBusinessProfile(channelId, admin);
   const photo = useUploadProfilePhoto(channelId);
   const problems = profileProblems(draft);
   const dirty = JSON.stringify(draft) !== JSON.stringify(draftOf(profile));
@@ -87,7 +100,7 @@ function ProfileForm({
           alt="Profile photo"
           sx={{ width: 56, height: 56 }}
         />
-        {canEdit && (
+        {canEdit && !admin && (
           <Button component="label" size="small" variant="outlined" disabled={photo.isPending}>
             {photo.isPending ? 'Uploading…' : 'Change photo'}
             <input

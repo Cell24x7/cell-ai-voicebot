@@ -24,6 +24,7 @@ import {
   QUALITY_LABELS,
   whatsappErrorMessage,
 } from '@/features/whatsapp/labels';
+import { BusinessProfileSection } from '@/features/whatsapp/numbers/BusinessProfileSection';
 import { WebhookChip, WebhookFixButton } from '@/features/whatsapp/numbers/WebhookCheck';
 import {
   adminWhatsappApi,
@@ -202,6 +203,123 @@ function ManagedDetails({
   );
 }
 
+/** Superadmin: the name in this app and the WhatsApp business profile of any number. */
+function EditNumberDialog({
+  row,
+  onClose,
+  onDone,
+}: {
+  row: AdminWhatsAppChannelRow;
+  onClose: () => void;
+  onDone: () => void;
+}) {
+  const [label, setLabel] = useState(row.label);
+  const rename = useMutation({
+    mutationFn: () => adminWhatsappApi.renameChannel(row.id, label.trim()),
+    meta: { silent: true },
+    onSuccess: () => {
+      enqueueSnackbar('Number renamed', { variant: 'success' });
+      onDone();
+    },
+  });
+  const trimmed = label.trim();
+  const live = row.status === 'connected' || row.status === 'restricted';
+  return (
+    <Dialog open onClose={onClose} fullWidth maxWidth="sm" aria-labelledby="wa-edit-title">
+      <DialogTitle id="wa-edit-title">
+        Edit number — {row.displayPhoneNumber ?? row.label}
+      </DialogTitle>
+      <DialogContent>
+        <Stack spacing={2} sx={{ pt: 1 }}>
+          <Stack spacing={1} component="section" aria-label="Number name">
+            {rename.error && (
+              <Alert severity="error">{whatsappErrorMessage(toApiError(rename.error))}</Alert>
+            )}
+            <Stack direction="row" spacing={1} sx={{ alignItems: 'flex-start' }}>
+              <TextField
+                size="small"
+                fullWidth
+                label="Name in this app"
+                value={label}
+                onChange={(e) => setLabel(e.target.value)}
+                error={trimmed.length === 0 || trimmed.length > 60}
+                helperText={
+                  trimmed.length === 0
+                    ? 'Enter a name'
+                    : trimmed.length > 60
+                      ? 'At most 60 characters'
+                      : 'Shown on the number card, inbox and reports'
+                }
+              />
+              <Button
+                variant="contained"
+                disabled={
+                  trimmed.length === 0 ||
+                  trimmed.length > 60 ||
+                  trimmed === row.label ||
+                  rename.isPending
+                }
+                onClick={() => rename.mutate()}
+              >
+                Save name
+              </Button>
+            </Stack>
+            {row.verifiedName && (
+              <Typography variant="caption" color="text.secondary">
+                Display name on WhatsApp: {row.verifiedName} — Meta reviews it; it can't be changed
+                here.
+              </Typography>
+            )}
+          </Stack>
+          {live ? (
+            <BusinessProfileSection channelId={row.id} admin />
+          ) : (
+            <Alert severity="info">
+              The business profile can be edited while the number is connected.
+            </Alert>
+          )}
+        </Stack>
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={onClose}>Close</Button>
+      </DialogActions>
+    </Dialog>
+  );
+}
+
+/** Superadmin: delete any number — an active one is disconnected first; history stays. */
+function DeleteNumberAction({ row, onDone }: { row: AdminWhatsAppChannelRow; onDone: () => void }) {
+  const confirm = useConfirm();
+  const remove = useMutation({
+    mutationFn: () => adminWhatsappApi.deleteChannel(row.id),
+    meta: { silent: true },
+    onSuccess: () => {
+      enqueueSnackbar('Number deleted', { variant: 'success' });
+      onDone();
+    },
+    onError: (err) => enqueueSnackbar(whatsappErrorMessage(toApiError(err)), { variant: 'error' }),
+  });
+  const onClick = async () => {
+    const active = row.status !== 'disconnected';
+    const ok = await confirm({
+      title: `Delete ${row.label}?`,
+      message: `${
+        active
+          ? 'It is disconnected first: the number keeps working on WhatsApp, but this app stops sending and receiving on it. '
+          : ''
+      }It leaves the account's list and this one. Its chats, calls and reports stay. Connecting the same number again brings it back.`,
+      confirmText: 'Delete',
+      destructive: true,
+    });
+    if (ok) remove.mutate();
+  };
+  return (
+    <Button size="small" color="error" disabled={remove.isPending} onClick={() => void onClick()}>
+      Delete
+    </Button>
+  );
+}
+
 const PAYER_LABELS: Record<WhatsAppMetaPayer, string> = {
   platform: 'Platform credit line',
   customer: 'Customer pays Meta',
@@ -374,6 +492,7 @@ export function WhatsAppCard({ detail }: { detail: AdminAccountDetail }) {
   const id = detail.account.id;
   const queryClient = useQueryClient();
   const [force, setForce] = useState<AdminWhatsAppChannelRow | null>(null);
+  const [edit, setEdit] = useState<AdminWhatsAppChannelRow | null>(null);
   const [manual, setManual] = useState(false);
   const [managed, setManaged] = useState(false);
   const [keyFor, setKeyFor] = useState<AdminWhatsAppChannelRow | null>(null);
@@ -486,28 +605,35 @@ export function WhatsAppCard({ detail }: { detail: AdminAccountDetail }) {
             {
               key: 'actions',
               header: '',
-              render: (r) =>
-                r.status === 'disconnected' ? null : (
-                  <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap' }}>
-                    {!r.managed &&
-                      r.provider === 'meta' &&
-                      r.metaPayer === 'platform' &&
-                      r.creditLineStatus === 'failed' &&
-                      r.statusReasonStep === 'billing' &&
-                      !r.creditLineAdminConfirmedAt && (
-                        <ConfirmCreditLineAction row={r} onDone={refresh} />
+              render: (r) => (
+                <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap' }}>
+                  <Button size="small" onClick={() => setEdit(r)}>
+                    Edit
+                  </Button>
+                  {r.status !== 'disconnected' && (
+                    <>
+                      {!r.managed &&
+                        r.provider === 'meta' &&
+                        r.metaPayer === 'platform' &&
+                        r.creditLineStatus === 'failed' &&
+                        r.statusReasonStep === 'billing' &&
+                        !r.creditLineAdminConfirmedAt && (
+                          <ConfirmCreditLineAction row={r} onDone={refresh} />
+                        )}
+                      {!r.managed && (
+                        <WebhookFixButton
+                          run={() => adminWhatsappApi.fixChannelWebhook(r.id)}
+                          invalidate={[adminKeys.account(id)]}
+                        />
                       )}
-                    {!r.managed && (
-                      <WebhookFixButton
-                        run={() => adminWhatsappApi.fixChannelWebhook(r.id)}
-                        invalidate={[adminKeys.account(id)]}
-                      />
-                    )}
-                    <Button size="small" color="error" onClick={() => setForce(r)}>
-                      Force disconnect
-                    </Button>
-                  </Stack>
-                ),
+                      <Button size="small" color="error" onClick={() => setForce(r)}>
+                        Force disconnect
+                      </Button>
+                    </>
+                  )}
+                  <DeleteNumberAction row={r} onDone={refresh} />
+                </Stack>
+              ),
             },
           ]}
           rows={detail.whatsappChannels}
@@ -515,6 +641,16 @@ export function WhatsAppCard({ detail }: { detail: AdminAccountDetail }) {
           emptyTitle="No WhatsApp numbers"
         />
       </CardContent>
+      {edit && (
+        <EditNumberDialog
+          row={edit}
+          onClose={() => setEdit(null)}
+          onDone={() => {
+            setEdit(null);
+            refresh();
+          }}
+        />
+      )}
       {force && (
         <DisconnectDialog
           row={force}

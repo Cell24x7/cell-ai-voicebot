@@ -1,24 +1,33 @@
 import { skipToken, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
+import { adminWhatsappApi } from '@/services/api/admin-whatsapp';
 import { whatsappApi, type BusinessProfilePatch } from '@/services/api/whatsapp';
 
 import { whatsappKeys } from './keys';
 
-/** The number's WhatsApp business profile (what customers see). */
-export const useBusinessProfile = (channelId: string | null) =>
+const profileKey = (channelId: string, admin: boolean) =>
+  admin ? whatsappKeys.adminProfile(channelId) : whatsappKeys.profile(channelId);
+
+/** The number's WhatsApp business profile (what customers see); `admin`: superadmin routes. */
+export const useBusinessProfile = (channelId: string | null, admin = false) =>
   useQuery({
-    queryKey: whatsappKeys.profile(channelId ?? ''),
-    queryFn: channelId ? () => whatsappApi.profile(channelId) : skipToken,
+    queryKey: profileKey(channelId ?? '', admin),
+    queryFn: channelId
+      ? () => (admin ? adminWhatsappApi.profile(channelId) : whatsappApi.profile(channelId))
+      : skipToken,
     meta: { silent: true },
   });
 
-export const useUpdateBusinessProfile = (channelId: string) => {
+export const useUpdateBusinessProfile = (channelId: string, admin = false) => {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (patch: BusinessProfilePatch) => whatsappApi.updateProfile(channelId, patch),
+    mutationFn: (patch: BusinessProfilePatch) =>
+      admin
+        ? adminWhatsappApi.updateProfile(channelId, patch)
+        : whatsappApi.updateProfile(channelId, patch),
     meta: { silent: true },
     onSuccess: (profile) => {
-      client.setQueryData(whatsappKeys.profile(channelId), profile);
+      client.setQueryData(profileKey(channelId, admin), profile);
     },
   });
 };
