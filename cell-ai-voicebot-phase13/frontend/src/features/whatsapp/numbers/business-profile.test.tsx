@@ -131,8 +131,22 @@ describe('business profile', () => {
     expect(screen.getByRole('combobox', { name: 'Category' })).toHaveTextContent('Not set');
     v.unmount();
     api.profile.mockRejectedValueOnce(http('Meta is down'));
-    show();
+    const v2 = show();
     expect(await screen.findByText('Meta is down')).toBeInTheDocument();
+    v2.unmount();
+    api.profile.mockRejectedValueOnce(
+      new ApiError({
+        status: 502,
+        code: 'WA_PROVIDER_ERROR',
+        message: 'The WhatsApp partner refused the request.',
+        kind: 'http',
+        details: [{ path: 'provider', message: 'Profile not available' }],
+      }),
+    );
+    show();
+    expect(
+      await screen.findByText('The WhatsApp partner refused: Profile not available'),
+    ).toBeInTheDocument();
   });
 
   it('form rules', () => {

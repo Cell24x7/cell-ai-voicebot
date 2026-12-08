@@ -9,10 +9,11 @@ import Typography from '@mui/material/Typography';
 import { enqueueSnackbar } from 'notistack';
 import { useState } from 'react';
 
-import { getErrorMessage } from '@/services/api/errors';
+import { toApiError } from '@/services/api/errors';
 import type { WhatsAppBusinessProfile } from '@/services/api/types';
 import { BUSINESS_VERTICALS } from '@/services/api/whatsapp';
 
+import { whatsappErrorMessage } from '../labels';
 import { useCanManageWhatsApp } from '../permissions';
 import { useBusinessProfile, useUpdateBusinessProfile, useUploadProfilePhoto } from '../profile';
 
@@ -48,7 +49,7 @@ export function BusinessProfileSection({
       {profile.isPending ? (
         <Skeleton variant="rounded" height={120} />
       ) : profile.isError ? (
-        <Alert severity="warning">{getErrorMessage(profile.error)}</Alert>
+        <Alert severity="warning">{whatsappErrorMessage(toApiError(profile.error))}</Alert>
       ) : (
         <ProfileForm
           key={JSON.stringify(profile.data)}
@@ -121,7 +122,9 @@ function ProfileForm({
           </Button>
         )}
       </Stack>
-      {photo.isError && <Alert severity="error">{getErrorMessage(photo.error)}</Alert>}
+      {photo.isError && (
+        <Alert severity="error">{whatsappErrorMessage(toApiError(photo.error))}</Alert>
+      )}
       {field('about', 'About', 139)}
       {field('description', 'Description', 512, true)}
       {field('address', 'Address', 256)}
@@ -142,7 +145,9 @@ function ProfileForm({
           </MenuItem>
         ))}
       </TextField>
-      {save.isError && <Alert severity="error">{getErrorMessage(save.error)}</Alert>}
+      {save.isError && (
+        <Alert severity="error">{whatsappErrorMessage(toApiError(save.error))}</Alert>
+      )}
       {canEdit && (
         <Button
           variant="contained"

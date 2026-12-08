@@ -14,6 +14,9 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ### Fixed
 
+- **Business profile errors show Meta's / the partner's words** — 2026-12-08
+  - e.g. "The WhatsApp partner refused: …" instead of a bare "Meta returned an error".
+
 - **Call details timeline: `early_events` and `answer_failed` (WCE live)** — 2026-12-04
   - Labels for WhatsApp's events that came before the call id and for an audio answer that couldn't be applied (with its SDP shape).
 
