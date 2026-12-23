@@ -531,6 +531,36 @@ export const WHATSAPP_BILLING_LIMITS = {
   csvMaxBytes: 2 * MB,
 } as const;
 
+/** JS: Pinnacle Joint Solution credit line (console API, share job, outside-platform usage). */
+export const WHATSAPP_JOINT_LIMITS = {
+  /** Pinnacle's console (not a secret; the API key lives sealed in the platform setting). */
+  consoleBaseUrl: 'https://consolev1.pinbot.ai',
+  consoleTimeoutMs: 15_000,
+  /** Pinnacle: wait 3–4 minutes between the relay and the credit line share. */
+  shareDelayMinutesDefault: 4,
+  shareDelayMinutesMin: 3,
+  shareDelayMinutesMax: 30,
+  /** Share attempts before the number is marked failed (superadmin bell). */
+  shareAttemptsMax: 5,
+  /** Numbers the share job handles per run (every 2 minutes). */
+  shareBatch: 50,
+  usageEveryHoursDefault: 6,
+  usageEveryHoursMin: 1,
+  usageEveryHoursMax: 24,
+  /**
+   * JS: closed UTC days billed each run (a late charge after the 72 h hold reaper still lands
+   * inside); one more day before them is used for netting only.
+   */
+  usageLookbackDays: 4,
+  /** Superadmin usage report: the widest range. */
+  usageReportMaxDays: 92,
+  apiKeyMin: 8,
+  apiKeyMax: 512,
+  suspendReasonMin: 3,
+  suspendReasonMax: 200,
+  partnerMessageMax: 300,
+} as const;
+
 /** WhatsApp calling (Phase 12): Meta's limits + our timings (PHASE_12_PLAN §1d / §1h). */
 export const WHATSAPP_CALL_LIMITS = {
   /** Meta accepts inbound calls without pre_accept; keep switch for rollback. */

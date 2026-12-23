@@ -268,8 +268,9 @@ const moneyPipeline = (
         'spend.callMicros': { $add: ['$spend.callMicros', d.call ?? 0] },
         'spend.aiMicros': { $add: ['$spend.aiMicros', d.ai ?? 0] },
         'spend.ttsMicros': { $add: ['$spend.ttsMicros', d.tts ?? 0] },
+        // (a JS bill correction lowers it; never below 0 across a month change)
         'spend.whatsappMicros': {
-          $add: [{ $ifNull: ['$spend.whatsappMicros', 0] }, d.whatsapp ?? 0],
+          $max: [0, { $add: [{ $ifNull: ['$spend.whatsappMicros', 0] }, d.whatsapp ?? 0] }],
         },
         version: { $add: ['$version', 1] },
         updatedAt: '$$NOW',
@@ -1088,6 +1089,116 @@ export const chargeWhatsAppLate = async (input: {
     });
     return finish(out);
   });
+};
+
+/**
+ * JS: Meta billed the Pinnacle Joint Solution credit line for messages our per-message
+ * charges did not cover (sent outside NotifyNow). `amountMicros > 0`: a captured
+ * `whatsapp_charge` debit that may take the balance below 0 (Meta billed already).
+ * `< 0`: a `refund` credit ("WhatsApp Meta bill correction") when Meta's bill went down.
+ * `write` runs in the same transaction (the usage row, conditional on what the caller read):
+ * if it throws, nothing is posted. One key per posting (the caller's row + sequence).
+ */
+export const postWhatsAppOutsideUsage = async (input: {
+  accountId: Types.ObjectId | string;
+  amountMicros: number;
+  idempotencyKey: string;
+  breakdown: LedgerBreakdown;
+  ref: LedgerRef;
+  note: string;
+  write?: (session: ClientSession) => Promise<void>;
+}): Promise<EngineResult> => {
+  const accountId = oid(input.accountId);
+  if (!Number.isSafeInteger(input.amountMicros) || input.amountMicros === 0) {
+    throw new RangeError('Amount must be a non-zero whole number of micros');
+  }
+  const debit = input.amountMicros > 0;
+  const amount = assertMicros(Math.abs(input.amountMicros));
+  const key = input.idempotencyKey;
+  await getOrCreateWallet(accountId);
+  return raceSafe(accountId, key, async () => {
+    const out = await run(accountId, async (session) => {
+      const existing = await findByKey(accountId, key, session);
+      if (existing) return replay(accountId, [existing], session);
+      const month = await accountMonth(accountId, session);
+      const delta = debit ? -amount : amount;
+      const wallet = await updateWallet(
+        accountId,
+        session,
+        moneyPipeline(month, { balance: delta, whatsapp: -delta }),
+      );
+      if (!wallet) throw new NotFoundError('Wallet not found');
+      assertMicros(wallet.balanceMicros, { allowNegative: true });
+      const entry = await insertRow(session, {
+        accountId,
+        type: debit ? 'whatsapp_charge' : 'refund',
+        direction: debit ? 'debit' : 'credit',
+        status: 'captured',
+        amountMicros: amount,
+        balanceAfterMicros: wallet.balanceMicros,
+        breakdown: { ...input.breakdown, kind: 'whatsapp' },
+        ref: input.ref,
+        idempotencyKey: key,
+        note: input.note.slice(0, 300),
+      });
+      if (input.write) await input.write(session);
+      return {
+        result: { entries: [entry], wallet, replay: false },
+        change: change(accountId, wallet, delta, 0),
+      };
+    });
+    return finish(out);
+  });
+};
+
+/** JS: `ref.id` prefix of the usage job's ledger entries (charges and bill corrections). */
+export const JOINT_USAGE_REF_PREFIX = 'wa-joint:';
+
+/**
+ * JS: a usage job bill correction (a `refund` credit, ref `usage` / `wa-joint:…`) — spend
+ * reports subtract these from WhatsApp spend so they match `spend.whatsappMicros`.
+ */
+export const JOINT_REFUND_MATCH = {
+  type: 'refund',
+  direction: 'credit',
+  status: 'captured',
+  'ref.type': 'usage',
+  'ref.id': { $regex: `^${JOINT_USAGE_REF_PREFIX}` },
+} as const;
+
+export const isJointRefund = (entry: Pick<LedgerEntryDoc, 'type' | 'direction' | 'ref'>): boolean =>
+  entry.type === 'refund' &&
+  entry.direction === 'credit' &&
+  entry.ref?.type === 'usage' &&
+  entry.ref.id.startsWith(JOINT_USAGE_REF_PREFIX);
+
+/** JS: what a usage row's ledger entries hold, net (debits − credits, captured only). */
+export const ledgerNetByRef = async (
+  accountId: Types.ObjectId | string,
+  ref: LedgerRef,
+): Promise<{ netMicros: number; metaCostMicros: number }> => {
+  const rows = await LedgerEntryModel.aggregate<{ _id: string; total: number; meta: number }>([
+    {
+      $match: {
+        accountId: oid(accountId),
+        'ref.type': ref.type,
+        'ref.id': ref.id,
+        status: 'captured',
+      },
+    },
+    {
+      $group: {
+        _id: '$direction',
+        total: { $sum: '$amountMicros' },
+        meta: { $sum: { $ifNull: ['$breakdown.metaCostMicros', 0] } },
+      },
+    },
+  ]);
+  const of = (d: string) => rows.find((r) => r._id === d);
+  return {
+    netMicros: (of('debit')?.total ?? 0) - (of('credit')?.total ?? 0),
+    metaCostMicros: (of('debit')?.meta ?? 0) - (of('credit')?.meta ?? 0),
+  };
 };
 
 // ──────────────────────── WhatsApp calls (Phase 12) ────────────────────────

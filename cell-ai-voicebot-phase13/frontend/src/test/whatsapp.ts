@@ -160,5 +160,11 @@ export const fakeAdminWhatsAppRow = (
   pinnacle: null,
   statusReasonCode: null,
   webhookStatus: 'ok',
+  creditLineVia: null,
+  creditLineRelayedAt: null,
+  creditLineSharedAt: null,
+  creditLineSuspendedAt: null,
+  creditLineSuspendReason: null,
+  creditLineError: null,
   ...overrides,
 });

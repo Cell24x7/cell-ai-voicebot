@@ -103,6 +103,10 @@ export const nameStatusLabel = (status: string | null): string => {
   return known[status] ?? status.replace(/_/g, ' ').toLowerCase();
 };
 
+/** JS: a send refused because the number's joint credit line isn't active (`WA_CREDIT_LINE_INACTIVE`). */
+export const CREDIT_LINE_INACTIVE_TEXT =
+  'WhatsApp billing for this number is not active. Contact support.';
+
 /** What the user should read for a failed WhatsApp request. */
 export const whatsappErrorMessage = (err: ApiError): string => {
   switch (err.code) {
@@ -133,6 +137,17 @@ export const whatsappErrorMessage = (err: ApiError): string => {
       return 'Calls via Meta direct is server par band hai.';
     case 'WA_META_CALLING_BROKEN':
       return 'Is number par calls ka Meta access band ho gaya — Check / Fix karein.';
+    // JS: Pinnacle Joint Solution credit line
+    case 'WA_CREDIT_LINE_INACTIVE':
+      return CREDIT_LINE_INACTIVE_TEXT;
+    case 'JOINT_SOLUTION_NOT_CONFIGURED':
+      return 'The Joint Solution credit line is not set up: turn it on and save the console API key first.';
+    case 'JOINT_SOLUTION_KEY_INVALID':
+      return 'Pinnacle rejected the console API key. Save a new key and try again.';
+    case 'JOINT_SOLUTION_PARTNER_ERROR': {
+      const partner = err.details[0]?.message;
+      return partner ? `Pinnacle refused: ${partner}` : 'Pinnacle refused the request.';
+    }
     case 'WHATSAPP_SIGNUP_FAILED':
       return err.message || 'Meta signup failed — try again.';
     // PN: managed numbers (Pinnacle partner API)
@@ -169,14 +184,24 @@ export const MANAGED_REASON_TEXT: Record<string, string> = {
   register_at_partner: 'This number is being registered. It will be ready soon.',
 };
 
-/** The reason line of a number (managed numbers: our owner-facing text). */
+/** JS: what the owner sees for a Meta-direct number on the Pinnacle Joint Solution credit line. */
+export const META_REASON_TEXT: Record<string, string> = {
+  credit_line_pending:
+    "Billing for this number is being activated. We'll let you know when it's ready.",
+  credit_line_suspended: 'WhatsApp billing for this number is paused. Contact support.',
+  // never the partner's name or words: support sees those on the superadmin card
+  credit_line_failed:
+    "WhatsApp billing for this number couldn't be activated. Support has been told.",
+  credit_line_not_configured:
+    "WhatsApp billing for this number isn't set up yet. Support has been told.",
+};
+
+/** The reason line of a number (managed / joint credit line numbers: our owner-facing text). */
 export const channelReasonText = (channel: {
   managed?: boolean;
   statusReason: { code: string; message: string } | null;
 }): string | null => {
   if (!channel.statusReason) return null;
-  return (
-    (channel.managed ? MANAGED_REASON_TEXT[channel.statusReason.code] : undefined) ??
-    channel.statusReason.message
-  );
+  const map = channel.managed ? MANAGED_REASON_TEXT : META_REASON_TEXT;
+  return map[channel.statusReason.code] ?? channel.statusReason.message;
 };

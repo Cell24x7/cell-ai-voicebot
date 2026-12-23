@@ -17,7 +17,7 @@ import type { WhatsAppChannel, WhatsAppConfig, WhatsAppMode } from '@/services/a
 import type { ChannelOutcome } from '@/services/api/whatsapp';
 
 import { useEmbeddedSignup, type SignupOutcome } from '../embedded-signup';
-import { CONNECT_PROGRESS, whatsappErrorMessage } from '../labels';
+import { channelReasonText, CONNECT_PROGRESS, whatsappErrorMessage } from '../labels';
 import { loadMetaSdk } from '../meta-sdk';
 import { useConnectWhatsApp } from '../queries';
 import { TestSignupDialog } from '../TestSignupDialog';
@@ -76,7 +76,7 @@ function ResultView({ result }: { result: Result }) {
   return (
     <Alert severity="warning">
       <strong>{outcome === 'needs_reconnect' ? 'Needs reconnect' : 'Action needed'}</strong> —{' '}
-      {number}. {channel.statusReason?.message ?? ''}
+      {number}. {channelReasonText(channel) ?? ''}
     </Alert>
   );
 }

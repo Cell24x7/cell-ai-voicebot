@@ -40,6 +40,7 @@ describe('billing worker', () => {
       'billing.reconcile',
       'billing.whatsapp_call_reap_holds',
       'billing.whatsapp_call_reconcile',
+      'billing.whatsapp_joint_usage',
       'billing.whatsapp_reap_holds',
       'billing.whatsapp_reconcile',
       'invoice.render',
@@ -65,6 +66,7 @@ describe('billing worker', () => {
       'billing.whatsapp_reconcile',
       'billing.whatsapp_call_reap_holds',
       'billing.whatsapp_call_reconcile',
+      'billing.whatsapp_joint_usage',
     ]);
     expect(BILLING_SCHEDULES.find((s) => s.name === 'billing.reconcile')?.pattern).toBe(
       '0 21 * * *',

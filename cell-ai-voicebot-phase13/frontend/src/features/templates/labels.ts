@@ -1,3 +1,4 @@
+import { CREDIT_LINE_INACTIVE_TEXT } from '@/features/whatsapp/labels';
 import { getErrorMessage, type ApiError } from '@/services/api/errors';
 import type {
   WhatsAppPriceNote,
@@ -120,6 +121,7 @@ export const TEMPLATE_ERROR_TEXT: Record<string, string> = {
   TEMPLATE_MARKETING_BLOCKED: "Marketing templates can't be sent to this customer.",
   WHATSAPP_FREQUENCY_LIMIT:
     'This customer already got a marketing template in the last 24 hours. Try again later.',
+  WA_CREDIT_LINE_INACTIVE: CREDIT_LINE_INACTIVE_TEXT,
   WALLET_INSUFFICIENT_BALANCE: 'Add money to your wallet to send WhatsApp messages.',
   WALLET_BUDGET_EXCEEDED: 'The monthly WhatsApp budget is reached. Raise it in Wallet → Settings.',
   RATE_LIMITED: 'Too many tries. Wait a minute and try again.',

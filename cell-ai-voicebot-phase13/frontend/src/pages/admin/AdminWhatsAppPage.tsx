@@ -16,6 +16,7 @@ import { CopyButton } from '@/components/CopyButton';
 import { DataTable } from '@/components/DataTable';
 import { PageHeader } from '@/components/PageHeader';
 import { RelativeTime } from '@/components/RelativeTime';
+import { JointSolutionCard } from '@/features/admin/JointSolutionCard';
 import { whatsappKeys } from '@/features/whatsapp/keys';
 import { CHANNEL_STATUS_LABELS, whatsappErrorMessage } from '@/features/whatsapp/labels';
 import { adminWhatsappApi } from '@/services/api/admin-whatsapp';
@@ -187,6 +188,7 @@ export function AdminWhatsAppPage() {
               </Stack>
             </Stack>
           </Section>
+          <JointSolutionCard />
           <Section title="Numbers by status">
             <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap' }}>
               {Object.entries(s.channelsByStatus).map(([k, n]) => (

@@ -9,6 +9,11 @@ import type {
   WhatsAppConnectResult,
   WhatsAppMetaPayer,
   AdminMetaCallError,
+  WhatsAppJointChannelRow,
+  WhatsAppJointSolution,
+  WhatsAppJointSolutionUpdate,
+  WhatsAppJointUsage,
+  WhatsAppJointUsageQuery,
 } from './types';
 import type { BusinessProfilePatch } from './whatsapp';
 
@@ -28,6 +33,24 @@ export interface ManualConnectInput {
   phoneNumberId: string;
   accessToken: string;
 }
+
+/** JS: Pinnacle Joint Solution credit line (docs/plans/JOINT_SOLUTION_PLAN.md, backend repo). */
+export type JointSolutionSettings = WhatsAppJointSolution;
+/** `apiKey`: trimmed, no spaces, 8..512; `null` clears it. */
+export type JointSolutionUpdate = WhatsAppJointSolutionUpdate;
+export type JointCurrency = JointSolutionSettings['currency'];
+export const JOINT_CURRENCIES = [
+  'AUD',
+  'EUR',
+  'GBP',
+  'IDR',
+  'INR',
+  'USD',
+] as const satisfies readonly JointCurrency[];
+/** `from` / `to`: YYYY-MM-DD, ≤ 92 days. */
+export type JointUsageQuery = WhatsAppJointUsageQuery;
+export type JointUsageReport = WhatsAppJointUsage;
+export type JointUsageRow = JointUsageReport['rows'][number];
 
 /** Superadmin WhatsApp tools (`/api/v1/admin/whatsapp/*`, account billing / manual connect). */
 export const adminWhatsappApi = {
@@ -147,5 +170,37 @@ export const adminWhatsappApi = {
         `/admin/whatsapp/channels/${channelId}/credit-line/confirm`,
         { confirmed: true },
       ),
+    ),
+  // JS: Pinnacle Joint Solution credit line
+  getJointSolution: () =>
+    unwrap(apiClient.get<SuccessEnvelope<JointSolutionSettings>>('/admin/whatsapp/joint-solution')),
+  updateJointSolution: (body: JointSolutionUpdate) =>
+    unwrap(
+      apiClient.put<SuccessEnvelope<JointSolutionSettings>>('/admin/whatsapp/joint-solution', body),
+    ),
+  shareJointCreditLine: (channelId: string) =>
+    unwrap(
+      apiClient.post<SuccessEnvelope<WhatsAppJointChannelRow>>(
+        `/admin/whatsapp/channels/${channelId}/joint-credit-line/share`,
+      ),
+    ),
+  disableJointCreditLine: (channelId: string, reason: string) =>
+    unwrap(
+      apiClient.post<SuccessEnvelope<WhatsAppJointChannelRow>>(
+        `/admin/whatsapp/channels/${channelId}/joint-credit-line/disable`,
+        { reason },
+      ),
+    ),
+  enableJointCreditLine: (channelId: string) =>
+    unwrap(
+      apiClient.post<SuccessEnvelope<WhatsAppJointChannelRow>>(
+        `/admin/whatsapp/channels/${channelId}/joint-credit-line/enable`,
+      ),
+    ),
+  jointUsage: (query: JointUsageQuery = {}) =>
+    unwrap(
+      apiClient.get<SuccessEnvelope<JointUsageReport>>('/admin/whatsapp/joint-usage', {
+        params: query,
+      }),
     ),
 };

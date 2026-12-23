@@ -39,6 +39,7 @@ import type {
   WhatsAppQuality,
 } from '@/services/api/types';
 
+import { JOINT_ROW_TEXTS, jointChipColor, jointChipLabel } from './joint-texts';
 import { adminKeys } from './keys';
 import { ManagedNumberDialog } from './ManagedNumberDialog';
 import { PartnerApiPanel } from './partner-api/PartnerApiPanel';
@@ -320,6 +321,163 @@ function DeleteNumberAction({ row, onDone }: { row: AdminWhatsAppChannelRow; onD
   );
 }
 
+/** JS: a Meta-direct number on the Pinnacle Joint Solution credit line. */
+const isJoint = (row: AdminWhatsAppChannelRow): boolean => row.creditLineVia === 'pinnacle_joint';
+
+/** JS: chip, relayed / shared times and the partner's words of a joint credit line row. */
+function JointCreditLineInfo({ row }: { row: AdminWhatsAppChannelRow }) {
+  return (
+    <Stack spacing={0.5} aria-label="Joint credit line">
+      <Chip
+        size="small"
+        color={jointChipColor(row.creditLineStatus)}
+        label={`Joint credit line: ${jointChipLabel(row.creditLineStatus)}`}
+        sx={{ alignSelf: 'flex-start' }}
+      />
+      <Typography variant="caption" color="text.secondary">
+        Relayed <RelativeTime value={row.creditLineRelayedAt} /> · Shared{' '}
+        <RelativeTime value={row.creditLineSharedAt} />
+      </Typography>
+      {row.creditLineStatus === 'suspended' && (
+        <Typography variant="caption" color="warning.main">
+          Paused <RelativeTime value={row.creditLineSuspendedAt} />
+          {row.creditLineSuspendReason ? ` — ${row.creditLineSuspendReason}` : ''}
+        </Typography>
+      )}
+      {row.creditLineError && (
+        <Typography variant="caption" color="error">
+          {row.creditLineError}
+        </Typography>
+      )}
+    </Stack>
+  );
+}
+
+/** JS: superadmin pauses billing (sends refused); the line stays at Meta. */
+function PauseBillingDialog({
+  row,
+  onClose,
+  onDone,
+}: {
+  row: AdminWhatsAppChannelRow;
+  onClose: () => void;
+  onDone: () => void;
+}) {
+  const [reason, setReason] = useState('');
+  const pause = useMutation({
+    mutationFn: () => adminWhatsappApi.disableJointCreditLine(row.id, reason.trim()),
+    meta: { silent: true },
+    onSuccess: () => {
+      enqueueSnackbar('Billing paused', { variant: 'success' });
+      onDone();
+    },
+  });
+  const trimmed = reason.trim();
+  const tooLong = trimmed.length > 200;
+  return (
+    <Dialog open onClose={onClose} fullWidth maxWidth="sm" aria-labelledby="wa-pause-title">
+      <DialogTitle id="wa-pause-title">Pause billing — {row.label}</DialogTitle>
+      <DialogContent>
+        <Stack spacing={2} sx={{ mt: 1 }}>
+          <Alert severity="warning">{JOINT_ROW_TEXTS.pauseNote}</Alert>
+          {pause.error && (
+            <Alert severity="error">{whatsappErrorMessage(toApiError(pause.error))}</Alert>
+          )}
+          <TextField
+            label="Reason"
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+            multiline
+            minRows={2}
+            error={tooLong}
+            helperText={tooLong ? 'At most 200 characters' : '3–200 characters'}
+          />
+        </Stack>
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={onClose}>Cancel</Button>
+        <Button
+          color="warning"
+          variant="contained"
+          disabled={trimmed.length < 3 || tooLong || pause.isPending}
+          onClick={() => pause.mutate()}
+        >
+          Pause billing
+        </Button>
+      </DialogActions>
+    </Dialog>
+  );
+}
+
+/** JS: Share now / Pause billing / Resume billing of a joint credit line row. */
+function JointCreditLineActions({
+  row,
+  onPause,
+  onDone,
+}: {
+  row: AdminWhatsAppChannelRow;
+  onPause: () => void;
+  onDone: () => void;
+}) {
+  const confirm = useConfirm();
+  const fail = (err: unknown) =>
+    enqueueSnackbar(whatsappErrorMessage(toApiError(err)), { variant: 'error' });
+  const share = useMutation({
+    mutationFn: () => adminWhatsappApi.shareJointCreditLine(row.id),
+    meta: { silent: true },
+    onSuccess: () => {
+      enqueueSnackbar('Credit line shared', { variant: 'success' });
+      onDone();
+    },
+    onError: fail,
+  });
+  const resume = useMutation({
+    mutationFn: () => adminWhatsappApi.enableJointCreditLine(row.id),
+    meta: { silent: true },
+    onSuccess: () => {
+      enqueueSnackbar('Billing resumed', { variant: 'success' });
+      onDone();
+    },
+    onError: fail,
+  });
+  const busy = share.isPending || resume.isPending;
+  const status = row.creditLineStatus;
+  const onShare = async () => {
+    const ok = await confirm({
+      title: 'Share the credit line now?',
+      message: JOINT_ROW_TEXTS.shareConfirm,
+      confirmText: 'Share now',
+    });
+    if (ok) share.mutate();
+  };
+  const onResume = async () => {
+    const ok = await confirm({
+      title: `Resume billing of ${row.label}?`,
+      message: JOINT_ROW_TEXTS.resumeConfirm,
+      confirmText: 'Resume billing',
+    });
+    if (ok) resume.mutate();
+  };
+  return (
+    <>
+      {(status === 'pending_share' || status === 'failed') && (
+        <Button size="small" disabled={busy} onClick={() => void onShare()}>
+          Share now
+        </Button>
+      )}
+      {status === 'suspended' ? (
+        <Button size="small" disabled={busy} onClick={() => void onResume()}>
+          Resume billing
+        </Button>
+      ) : (
+        <Button size="small" color="warning" disabled={busy} onClick={onPause}>
+          Pause billing
+        </Button>
+      )}
+    </>
+  );
+}
+
 const PAYER_LABELS: Record<WhatsAppMetaPayer, string> = {
   platform: 'Platform credit line',
   customer: 'Customer pays Meta',
@@ -496,6 +654,7 @@ export function WhatsAppCard({ detail }: { detail: AdminAccountDetail }) {
   const [manual, setManual] = useState(false);
   const [managed, setManaged] = useState(false);
   const [keyFor, setKeyFor] = useState<AdminWhatsAppChannelRow | null>(null);
+  const [pauseFor, setPauseFor] = useState<AdminWhatsAppChannelRow | null>(null);
   // PN: managed numbers only when the server has the partner API on
   const status = useQuery({
     queryKey: whatsappKeys.adminStatus,
@@ -599,6 +758,7 @@ export function WhatsAppCard({ detail }: { detail: AdminAccountDetail }) {
                   {r.creditLineAdminConfirmedAt && (
                     <Chip size="small" color="success" label="Admin confirmed in Meta" />
                   )}
+                  {isJoint(r) && <JointCreditLineInfo row={r} />}
                 </Stack>
               ),
             },
@@ -617,9 +777,15 @@ export function WhatsAppCard({ detail }: { detail: AdminAccountDetail }) {
                         r.metaPayer === 'platform' &&
                         r.creditLineStatus === 'failed' &&
                         r.statusReasonStep === 'billing' &&
-                        !r.creditLineAdminConfirmedAt && (
-                          <ConfirmCreditLineAction row={r} onDone={refresh} />
-                        )}
+                        !r.creditLineAdminConfirmedAt &&
+                        !isJoint(r) && <ConfirmCreditLineAction row={r} onDone={refresh} />}
+                      {isJoint(r) && (
+                        <JointCreditLineActions
+                          row={r}
+                          onPause={() => setPauseFor(r)}
+                          onDone={refresh}
+                        />
+                      )}
                       {!r.managed && (
                         <WebhookFixButton
                           run={() => adminWhatsappApi.fixChannelWebhook(r.id)}
@@ -667,6 +833,16 @@ export function WhatsAppCard({ detail }: { detail: AdminAccountDetail }) {
           onClose={() => setManaged(false)}
           onDone={() => {
             setManaged(false);
+            refresh();
+          }}
+        />
+      )}
+      {pauseFor && (
+        <PauseBillingDialog
+          row={pauseFor}
+          onClose={() => setPauseFor(null)}
+          onDone={() => {
+            setPauseFor(null);
             refresh();
           }}
         />

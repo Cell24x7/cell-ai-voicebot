@@ -76,6 +76,7 @@ import {
   type WhatsAppContext,
 } from './context';
 import { metaApiError, notReady, signupError, signupFailed } from './errors';
+import { createJointCreditLineService } from './joint-credit-line.service';
 import { createMetaCallingService } from './meta-calling.service';
 import { PINNACLE_SECRET_HEADER, pinnacleWebhookUrl } from './pinnacle-webhooks.service';
 import { noteProviderError } from './provider-alerts';
@@ -479,8 +480,12 @@ export const createWhatsAppService = (ctx: WhatsAppContext, hooks: WhatsAppServi
         } else if (step === 'billing') {
           // until a credit line is attached, the account setting decides (a superadmin
           // may switch a failing account to "customer pays Meta" before Retry setup)
-          if (ch.creditLine.status !== 'attached')
+          // JS: a joint row is platform-paid for good (Pinnacle's line stays on the WABA)
+          if (ch.creditLine.via === 'pinnacle_joint') {
+            if (ch.metaPayer !== 'platform') apply({ metaPayer: 'platform' });
+          } else if (ch.creditLine.status !== 'attached') {
             apply({ metaPayer: await accountPayer(ch.accountId) });
+          }
           waba ??= await clientFor(ctx, ch).getWaba(token, ch.wabaId);
           const billing = await setupBilling(ctx, ch, token, waba);
           apply(billing.patch);
@@ -701,7 +706,12 @@ export const createWhatsAppService = (ctx: WhatsAppContext, hooks: WhatsAppServi
         tokenSealed: sealSecret(ctx, token),
         ...tokenPatch(info, now),
         // a credit line can't be removed from a WABA: keep the payer once attached
-        metaPayer: reuse?.creditLine.status === 'attached' ? reuse.metaPayer : metaPayer,
+        // (JS: a joint row keeps it too — Pinnacle's line stays on the WABA)
+        metaPayer:
+          reuse &&
+          (reuse.creditLine.status === 'attached' || reuse.creditLine.via === 'pinnacle_joint')
+            ? reuse.metaPayer
+            : metaPayer,
         connectedBy: input.actor.id,
         connectedAt: now,
         disconnectedBy: null,
@@ -784,6 +794,11 @@ export const createWhatsAppService = (ctx: WhatsAppContext, hooks: WhatsAppServi
     await connected(run.channel);
     return { channel: channelListItem(run.channel), outcome: outcomeOf(run.channel) };
   };
+
+  // JS: Pinnacle Joint Solution credit line (share job, superadmin share / pause / resume)
+  const joint = createJointCreditLineService(ctx, {
+    resume: (channel, actor) => retrySetup(channel.accountId, channel._id.toString(), actor),
+  });
 
   /**
    * "Register number" (and the PIN form): registers the number on the Cloud API — at
@@ -1646,6 +1661,12 @@ export const createWhatsAppService = (ctx: WhatsAppContext, hooks: WhatsAppServi
       .select(SECRET_FIELDS)
       .lean<WhatsAppChannelDoc>();
     if (!channel) throw new NotFoundError('WhatsApp number not found');
+    if (channel.creditLine.via === 'pinnacle_joint') {
+      throw new ConflictError(
+        'CONFLICT_INVALID_STATE',
+        "This number uses the Joint Solution credit line — confirm isn't available; use Share now instead.",
+      );
+    }
     if (
       confirmed !== true ||
       channel.provider !== 'meta' ||
@@ -1668,6 +1689,7 @@ export const createWhatsAppService = (ctx: WhatsAppContext, hooks: WhatsAppServi
         status: 'action_needed',
         'statusReason.step': 'billing',
         'creditLine.status': 'failed',
+        'creditLine.via': { $ne: 'pinnacle_joint' },
       },
       {
         $set: {
@@ -1942,6 +1964,11 @@ export const createWhatsAppService = (ctx: WhatsAppContext, hooks: WhatsAppServi
     resetManagedWebhook,
     setManagedCreditLine,
     confirmCreditLine,
+    // JS: Pinnacle Joint Solution credit line
+    jointShareSweep: joint.sweep,
+    jointShareNow: joint.shareNow,
+    jointDisable: joint.disable,
+    jointEnable: joint.enable,
     /** For tests / audits: the last 4 digits helper. */
     phoneLast4,
   };

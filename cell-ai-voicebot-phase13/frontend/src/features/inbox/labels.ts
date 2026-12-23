@@ -1,3 +1,4 @@
+import { CREDIT_LINE_INACTIVE_TEXT } from '@/features/whatsapp/labels';
 import type { ApiError } from '@/services/api/errors';
 import type { InboxFilter } from '@/services/api/inbox';
 import type {
@@ -155,6 +156,8 @@ export const inboxErrorMessage = (err: ApiError): string => {
       return "This WhatsApp number isn't ready to send messages. Check it on the Numbers page.";
     case 'WHATSAPP_NOT_CONFIGURED':
       return "WhatsApp isn't set up on this server.";
+    case 'WA_CREDIT_LINE_INACTIVE':
+      return CREDIT_LINE_INACTIVE_TEXT;
     case 'WHATSAPP_MEDIA_TOO_LARGE':
       return 'This file is too large for WhatsApp.';
     case 'WHATSAPP_MEDIA_INVALID': {

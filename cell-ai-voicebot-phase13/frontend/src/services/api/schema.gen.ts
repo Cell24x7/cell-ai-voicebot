@@ -38048,6 +38048,637 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/admin/whatsapp/joint-solution': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Pinnacle Joint Solution credit line settings (the console key: last 4 only) */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** @enum {boolean} */
+              success: true;
+              data: components['schemas']['WhatsAppJointSolution'];
+            };
+          };
+        };
+        /** @description Missing / invalid / expired token (AUTH_UNAUTHENTICATED, AUTH_TOKEN_EXPIRED) */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorEnvelope'];
+          };
+        };
+        /** @description Missing permission, disabled user, suspended account or impersonation block */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorEnvelope'];
+          };
+        };
+        /** @description WhatsApp isn't set up on this server (WHATSAPP_NOT_CONFIGURED) */
+        503: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    /** Turn the Joint Solution credit line on / off for new Meta-direct numbers, set the console key (sealed; null clears), currency and timings */
+    put: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          'application/json': components['schemas']['WhatsAppJointSolutionInput'];
+        };
+      };
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** @enum {boolean} */
+              success: true;
+              data: components['schemas']['WhatsAppJointSolution'];
+            };
+          };
+        };
+        /** @description Missing / invalid / expired token (AUTH_UNAUTHENTICATED, AUTH_TOKEN_EXPIRED) */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorEnvelope'];
+          };
+        };
+        /** @description Missing permission, disabled user, suspended account or impersonation block */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorEnvelope'];
+          };
+        };
+        /** @description Turning it on without a console key (JOINT_SOLUTION_NOT_CONFIGURED) */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description Validation failed / invalid code (VALIDATION_FAILED, AUTH_CODE_INVALID) */
+        422: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorEnvelope'];
+          };
+        };
+        /** @description WhatsApp isn't set up on this server (WHATSAPP_NOT_CONFIGURED) */
+        503: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/whatsapp/channels/{id}/joint-credit-line/share': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Share now: relay (if not yet) and share Pinnacle's credit line at once, then continue setup */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** @enum {boolean} */
+              success: true;
+              data: {
+                id: string;
+                label: string;
+                /** @enum {string} */
+                status:
+                  | 'connecting'
+                  | 'connected'
+                  | 'action_needed'
+                  | 'needs_reconnect'
+                  | 'restricted'
+                  | 'disconnected';
+                /** @enum {string} */
+                mode: 'cloud_api' | 'coexistence';
+                displayPhoneNumber: string | null;
+                verifiedName: string | null;
+                qualityRating: string;
+                messagingLimitTier: string | null;
+                /** @enum {string} */
+                metaPayer: 'platform' | 'customer';
+                creditLineStatus: string;
+                creditLineAdminConfirmedAt: string | null;
+                /** @enum {string|null} */
+                webhookStatus: 'ok' | 'failed' | 'unknown' | null;
+                statusReasonStep: string | null;
+                connectedAt: string | null;
+                provider: string;
+                managed: boolean;
+                pinnacle: {
+                  keyLast4: string | null;
+                  webhookUrl: string | null;
+                  webhookSetAt: string | null;
+                  keyCheckedAt: string | null;
+                  lastBalanceErrorAt: string | null;
+                } | null;
+                statusReasonCode: string | null;
+                /** @enum {string|null} */
+                creditLineVia: 'platform_meta' | 'pinnacle_joint' | null;
+                creditLineRelayedAt: string | null;
+                creditLineSharedAt: string | null;
+                creditLineSuspendedAt: string | null;
+                creditLineSuspendReason: string | null;
+                creditLineError: string | null;
+              };
+            };
+          };
+        };
+        /** @description Missing / invalid / expired token (AUTH_UNAUTHENTICATED, AUTH_TOKEN_EXPIRED) */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorEnvelope'];
+          };
+        };
+        /** @description Missing permission, disabled user, suspended account or impersonation block */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorEnvelope'];
+          };
+        };
+        /** @description Not found in this account (RESOURCE_NOT_FOUND) */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorEnvelope'];
+          };
+        };
+        /** @description Conflict (CONFLICT_DUPLICATE / CONFLICT_INVALID_STATE) */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorEnvelope'];
+          };
+        };
+        /** @description Validation failed / invalid code (VALIDATION_FAILED, AUTH_CODE_INVALID) */
+        422: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorEnvelope'];
+          };
+        };
+        /** @description Pinnacle's console refused (JOINT_SOLUTION_PARTNER_ERROR, its words in details[0].message) */
+        502: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description WhatsApp isn't set up on this server (WHATSAPP_NOT_CONFIGURED) */
+        503: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/whatsapp/channels/{id}/joint-credit-line/disable': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Pause billing: sends on our platform stop (the credit line stays at Meta — ask Pinnacle to remove it) */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          'application/json': components['schemas']['WhatsAppJointCreditLineDisableInput'];
+        };
+      };
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** @enum {boolean} */
+              success: true;
+              data: {
+                id: string;
+                label: string;
+                /** @enum {string} */
+                status:
+                  | 'connecting'
+                  | 'connected'
+                  | 'action_needed'
+                  | 'needs_reconnect'
+                  | 'restricted'
+                  | 'disconnected';
+                /** @enum {string} */
+                mode: 'cloud_api' | 'coexistence';
+                displayPhoneNumber: string | null;
+                verifiedName: string | null;
+                qualityRating: string;
+                messagingLimitTier: string | null;
+                /** @enum {string} */
+                metaPayer: 'platform' | 'customer';
+                creditLineStatus: string;
+                creditLineAdminConfirmedAt: string | null;
+                /** @enum {string|null} */
+                webhookStatus: 'ok' | 'failed' | 'unknown' | null;
+                statusReasonStep: string | null;
+                connectedAt: string | null;
+                provider: string;
+                managed: boolean;
+                pinnacle: {
+                  keyLast4: string | null;
+                  webhookUrl: string | null;
+                  webhookSetAt: string | null;
+                  keyCheckedAt: string | null;
+                  lastBalanceErrorAt: string | null;
+                } | null;
+                statusReasonCode: string | null;
+                /** @enum {string|null} */
+                creditLineVia: 'platform_meta' | 'pinnacle_joint' | null;
+                creditLineRelayedAt: string | null;
+                creditLineSharedAt: string | null;
+                creditLineSuspendedAt: string | null;
+                creditLineSuspendReason: string | null;
+                creditLineError: string | null;
+              };
+            };
+          };
+        };
+        /** @description Missing / invalid / expired token (AUTH_UNAUTHENTICATED, AUTH_TOKEN_EXPIRED) */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorEnvelope'];
+          };
+        };
+        /** @description Missing permission, disabled user, suspended account or impersonation block */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorEnvelope'];
+          };
+        };
+        /** @description Not found in this account (RESOURCE_NOT_FOUND) */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorEnvelope'];
+          };
+        };
+        /** @description Conflict (CONFLICT_DUPLICATE / CONFLICT_INVALID_STATE) */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorEnvelope'];
+          };
+        };
+        /** @description Validation failed / invalid code (VALIDATION_FAILED, AUTH_CODE_INVALID) */
+        422: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorEnvelope'];
+          };
+        };
+        /** @description WhatsApp isn't set up on this server (WHATSAPP_NOT_CONFIGURED) */
+        503: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/whatsapp/channels/{id}/joint-credit-line/enable': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Resume billing: active again when it was shared before, else waits for the share job */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** @enum {boolean} */
+              success: true;
+              data: {
+                id: string;
+                label: string;
+                /** @enum {string} */
+                status:
+                  | 'connecting'
+                  | 'connected'
+                  | 'action_needed'
+                  | 'needs_reconnect'
+                  | 'restricted'
+                  | 'disconnected';
+                /** @enum {string} */
+                mode: 'cloud_api' | 'coexistence';
+                displayPhoneNumber: string | null;
+                verifiedName: string | null;
+                qualityRating: string;
+                messagingLimitTier: string | null;
+                /** @enum {string} */
+                metaPayer: 'platform' | 'customer';
+                creditLineStatus: string;
+                creditLineAdminConfirmedAt: string | null;
+                /** @enum {string|null} */
+                webhookStatus: 'ok' | 'failed' | 'unknown' | null;
+                statusReasonStep: string | null;
+                connectedAt: string | null;
+                provider: string;
+                managed: boolean;
+                pinnacle: {
+                  keyLast4: string | null;
+                  webhookUrl: string | null;
+                  webhookSetAt: string | null;
+                  keyCheckedAt: string | null;
+                  lastBalanceErrorAt: string | null;
+                } | null;
+                statusReasonCode: string | null;
+                /** @enum {string|null} */
+                creditLineVia: 'platform_meta' | 'pinnacle_joint' | null;
+                creditLineRelayedAt: string | null;
+                creditLineSharedAt: string | null;
+                creditLineSuspendedAt: string | null;
+                creditLineSuspendReason: string | null;
+                creditLineError: string | null;
+              };
+            };
+          };
+        };
+        /** @description Missing / invalid / expired token (AUTH_UNAUTHENTICATED, AUTH_TOKEN_EXPIRED) */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorEnvelope'];
+          };
+        };
+        /** @description Missing permission, disabled user, suspended account or impersonation block */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorEnvelope'];
+          };
+        };
+        /** @description Not found in this account (RESOURCE_NOT_FOUND) */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorEnvelope'];
+          };
+        };
+        /** @description Conflict (CONFLICT_DUPLICATE / CONFLICT_INVALID_STATE) */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorEnvelope'];
+          };
+        };
+        /** @description Validation failed / invalid code (VALIDATION_FAILED, AUTH_CODE_INVALID) */
+        422: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorEnvelope'];
+          };
+        };
+        /** @description WhatsApp isn't set up on this server (WHATSAPP_NOT_CONFIGURED) */
+        503: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/whatsapp/joint-usage': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Outside-platform usage on Joint Solution credit lines: Meta cost, our captured cost, charged to wallets (≤ 92 days) */
+    get: {
+      parameters: {
+        query?: {
+          accountId?: string;
+          from?: string;
+          to?: string;
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** @enum {boolean} */
+              success: true;
+              data: components['schemas']['WhatsAppJointUsage'];
+            };
+          };
+        };
+        /** @description Missing / invalid / expired token (AUTH_UNAUTHENTICATED, AUTH_TOKEN_EXPIRED) */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorEnvelope'];
+          };
+        };
+        /** @description Missing permission, disabled user, suspended account or impersonation block */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorEnvelope'];
+          };
+        };
+        /** @description Validation failed / invalid code (VALIDATION_FAILED, AUTH_CODE_INVALID) */
+        422: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorEnvelope'];
+          };
+        };
+        /** @description WhatsApp isn't set up on this server (WHATSAPP_NOT_CONFIGURED) */
+        503: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/dev/meta/managed-number': {
     parameters: {
       query?: never;
@@ -39846,7 +40477,10 @@ export interface components {
         | 'whatsapp.managed_key_revealed'
         | 'whatsapp.partner_api_called'
         | 'voice_api.connection_tested'
-        | 'voice_api.test_call_sent';
+        | 'voice_api.test_call_sent'
+        | 'whatsapp.joint_solution_updated'
+        | 'whatsapp.credit_line_suspended'
+        | 'whatsapp.credit_line_resumed';
       actor: {
         /** @enum {string} */
         type: 'user' | 'api_key' | 'system';
@@ -40116,6 +40750,13 @@ export interface components {
           lastBalanceErrorAt: string | null;
         } | null;
         statusReasonCode: string | null;
+        /** @enum {string|null} */
+        creditLineVia: 'platform_meta' | 'pinnacle_joint' | null;
+        creditLineRelayedAt: string | null;
+        creditLineSharedAt: string | null;
+        creditLineSuspendedAt: string | null;
+        creditLineSuspendReason: string | null;
+        creditLineError: string | null;
       }[];
       recentAudit: components['schemas']['AuditEntry'][];
     };
@@ -43304,7 +43945,8 @@ export interface components {
         | 'whatsapp.provider_balance_low'
         | 'whatsapp.webhook_missing'
         | 'whatsapp.scheduled_call_failed'
-        | 'whatsapp.meta_calling_broken';
+        | 'whatsapp.meta_calling_broken'
+        | 'whatsapp.joint_credit_line_failed';
       title: string;
       body: string;
       link: string | null;
@@ -44247,7 +44889,14 @@ export interface components {
         metaPayer: 'platform' | 'customer';
         creditLine: {
           /** @enum {string} */
-          status: 'not_needed' | 'attached' | 'failed' | 'partner_pending' | 'partner_active';
+          status:
+            | 'not_needed'
+            | 'attached'
+            | 'failed'
+            | 'partner_pending'
+            | 'partner_active'
+            | 'pending_share'
+            | 'suspended';
         };
         paymentMethodOk: boolean | null;
       };
@@ -44426,6 +45075,38 @@ export interface components {
       /** @enum {string} */
       via: 'meta' | 'meta_direct' | 'pinnacle';
       at: string;
+    };
+    WhatsAppJointSolution: {
+      enabled: boolean;
+      /** @description Last 4 characters of the console API key (never the key) */
+      keyLast4: string | null;
+      /** @description The Partner Solution id used by Embedded Signup */
+      solutionId: string | null;
+      /** @enum {string} */
+      currency: 'AUD' | 'EUR' | 'GBP' | 'IDR' | 'INR' | 'USD';
+      shareDelayMinutes: number;
+      usageEveryHours: number;
+    };
+    WhatsAppJointUsage: {
+      rows: {
+        accountId: string;
+        accountName: string | null;
+        wabaId: string;
+        day: string;
+        category: string;
+        metaVolume: number;
+        ourVolume: number;
+        outsideVolume: number;
+        targetMicros: number;
+        metaCostMicros: number;
+        capturedMicros: number;
+        recoveredMicros: number;
+      }[];
+      totals: {
+        metaCostMicros: number;
+        capturedMicros: number;
+        recoveredMicros: number;
+      };
     };
     PartnerApiInfo: {
       configured: boolean;
@@ -45189,6 +45870,18 @@ export interface components {
     WhatsAppCreditLineConfirmationInput: {
       /** @enum {boolean} */
       confirmed: true;
+    };
+    WhatsAppJointSolutionInput: {
+      enabled?: boolean;
+      /** @description Pinnacle console API key — stored sealed, never returned; null clears it */
+      apiKey?: string | null;
+      /** @enum {string} */
+      currency?: 'AUD' | 'EUR' | 'GBP' | 'IDR' | 'INR' | 'USD';
+      shareDelayMinutes?: number;
+      usageEveryHours?: number;
+    };
+    WhatsAppJointCreditLineDisableInput: {
+      reason: string;
     };
     DevSeedManagedNumberInput: {
       businessName?: string;

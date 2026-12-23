@@ -29,6 +29,7 @@ import { templatePayloadFor } from '../templates/send.service';
 import { historyPush, recordTemplateUsage } from '../templates/template.service';
 import { SYSTEM_ACTOR } from '../whatsapp/channel-status';
 import { clientFor, openSecret } from '../whatsapp/context';
+import { CREDIT_LINE_INACTIVE_TEXT, creditLineInactive } from '../whatsapp/credit-line-gate';
 import { acquireMessageSlot } from '../whatsapp/message-pacer';
 import { noteProviderError } from '../whatsapp/provider-alerts';
 import { autoPause } from '../whatsapp-campaigns/lifecycle';
@@ -393,6 +394,8 @@ export const processSend = async (
     ) {
       throw new NotSendable('The WhatsApp number is not connected');
     }
+    // JS: queued before a pause / while the credit line waits — never sent on Pinnacle's line
+    if (creditLineInactive(channel)) throw new NotSendable(CREDIT_LINE_INACTIVE_TEXT);
     if (conversation.blocked) throw new NotSendable('You blocked this customer');
     const token = openSecret(ix.wa, channel.tokenSealed);
     // PN: Meta, or the Pinnacle partner API for a managed number
@@ -447,11 +450,13 @@ export const processSend = async (
       }).lean<WhatsAppChannelDoc>();
       if (!fresh || !['connected', 'restricted'].includes(fresh.status))
         throw new NotSendable('The WhatsApp number is not connected');
+      if (creditLineInactive(fresh)) throw new NotSendable(CREDIT_LINE_INACTIVE_TEXT);
       sendingChannel = fresh;
       // Repeat the campaign guards after sleeping, before taking the actual send slot.
     }
     const { waMessageId } = await api.sendMessage(token, channel.phoneNumberId, payload);
-    await update(m, 'queued', { waMessageId, error: null }, 'accepted', now);
+    // the real send time (`now` is when the job started; a rate-limit wait may sit between)
+    await update(m, 'queued', { waMessageId, error: null, sentAt: new Date() }, 'accepted', now);
     await trackCampaignMessage({ _id: m._id, status: 'accepted' });
     return { kind: 'accepted', waMessageId };
   } catch (err) {

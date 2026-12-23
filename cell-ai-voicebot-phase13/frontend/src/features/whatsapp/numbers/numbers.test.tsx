@@ -161,6 +161,32 @@ describe('connect wizard (fake provider)', () => {
     expect(api.signup.mock.calls[0]?.[0].mode).toBe('coexistence');
   });
 
+  it("JS: a joint credit line that failed reads our words, never the partner's", async () => {
+    open([]);
+    api.signup.mockResolvedValueOnce({
+      channel: fakeChannel({
+        status: 'action_needed',
+        statusReason: {
+          code: 'credit_line_failed',
+          message: 'Pinnacle: waba currency mismatch',
+          step: 'billing',
+        },
+      }),
+      outcome: 'action_needed',
+      reconnected: false,
+    });
+    await userEvent.click(await screen.findByRole('button', { name: 'Connect WhatsApp' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    await finishTestSignup();
+    const wizard = await screen.findByRole('dialog', { name: 'Connect WhatsApp' });
+    expect(
+      await within(wizard).findByText(
+        /WhatsApp billing for this number couldn't be activated\. Support has been told\./,
+      ),
+    ).toBeInTheDocument();
+    expect(wizard).not.toHaveTextContent(/Pinnacle|currency mismatch/);
+  });
+
   it('errors (number in use, Meta) and cancel → try again', async () => {
     open([]);
     api.signup

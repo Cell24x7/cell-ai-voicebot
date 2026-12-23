@@ -120,6 +120,43 @@ describe('managed numbers for the owner (PN-T10)', () => {
     expect(within(region).queryByText(/replace it/)).not.toBeInTheDocument();
   });
 
+  it('JS: a Meta-direct number on the joint credit line gets the owner wording', async () => {
+    open([
+      fakeChannel({
+        status: 'action_needed',
+        statusReason: {
+          code: 'credit_line_suspended',
+          message: 'WhatsApp billing for this number is paused by support.',
+          step: 'billing',
+        },
+      }),
+    ]);
+    const region = await card();
+    expect(
+      within(region).getByText('WhatsApp billing for this number is paused. Contact support.'),
+    ).toBeInTheDocument();
+  });
+
+  it("JS: a failed / not set up joint credit line shows our words, never the partner's", async () => {
+    open([
+      fakeChannel({
+        status: 'action_needed',
+        statusReason: {
+          code: 'credit_line_failed',
+          message: 'Pinnacle refused: Authentication failed',
+          step: 'billing',
+        },
+      }),
+    ]);
+    const region = await card();
+    expect(
+      within(region).getByText(
+        "WhatsApp billing for this number couldn't be activated. Support has been told.",
+      ),
+    ).toBeInTheDocument();
+    expect(region).not.toHaveTextContent(/Pinnacle|Authentication failed/);
+  });
+
   it('channelReasonText: managed codes get our text; others the server message', () => {
     expect(
       channelReasonText({
@@ -134,6 +171,34 @@ describe('managed numbers for the owner (PN-T10)', () => {
       }),
     ).toBe('server text');
     expect(channelReasonText({ managed: true, statusReason: null })).toBeNull();
+    // JS: Meta-direct numbers on the Pinnacle Joint Solution credit line
+    expect(
+      channelReasonText({
+        managed: false,
+        statusReason: { code: 'credit_line_pending', message: 'server text' },
+      }),
+    ).toBe("Billing for this number is being activated. We'll let you know when it's ready.");
+    expect(
+      channelReasonText({
+        statusReason: { code: 'credit_line_suspended', message: 'server text' },
+      }),
+    ).toBe('WhatsApp billing for this number is paused. Contact support.');
+    expect(
+      channelReasonText({
+        statusReason: { code: 'credit_line_failed', message: 'partner words' },
+      }),
+    ).toBe("WhatsApp billing for this number couldn't be activated. Support has been told.");
+    expect(
+      channelReasonText({
+        statusReason: { code: 'credit_line_not_configured', message: 'server text' },
+      }),
+    ).toBe("WhatsApp billing for this number isn't set up yet. Support has been told.");
+    expect(
+      channelReasonText({
+        managed: true,
+        statusReason: { code: 'credit_line_suspended', message: 'server text' },
+      }),
+    ).toBe('server text');
   });
 });
 

@@ -313,6 +313,21 @@ export type AccountWhatsAppBillingView = Ok<
   'patch'
 >;
 
+/** JS: Pinnacle Joint Solution credit line (superadmin, inline shapes of the spec). */
+export type WhatsAppJointSolution = Ok<'/api/v1/admin/whatsapp/joint-solution', 'get'>;
+export type WhatsAppJointSolutionUpdate = NonNullable<
+  paths['/api/v1/admin/whatsapp/joint-solution']['put']['requestBody']
+>['content']['application/json'];
+/** The admin channel row the share / disable / enable actions answer. */
+export type WhatsAppJointChannelRow = Ok<
+  '/api/v1/admin/whatsapp/channels/{id}/joint-credit-line/share',
+  'post'
+>;
+export type WhatsAppJointUsage = Ok<'/api/v1/admin/whatsapp/joint-usage', 'get'>;
+export type WhatsAppJointUsageQuery = NonNullable<
+  paths['/api/v1/admin/whatsapp/joint-usage']['get']['parameters']['query']
+>;
+
 type Created<P extends keyof paths, M extends keyof paths[P]> = paths[P][M] extends {
   responses: { 201: { content: { 'application/json': { data: infer D } } } };
 }
