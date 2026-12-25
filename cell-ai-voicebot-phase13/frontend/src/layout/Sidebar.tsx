@@ -9,7 +9,7 @@ import { lazy, Suspense } from 'react';
 import { useLocation } from 'react-router';
 
 import { APP_LOGO_URL, APP_NAME } from '@/app/brand';
-import { useCan, useIsPlatformAdmin } from '@/features/auth/hooks';
+import { useCan, usePlatformRole } from '@/features/auth/hooks';
 import { useAuthStore } from '@/features/auth/store';
 
 import { visibleNavItems, type NavItem } from './nav-config';
@@ -29,7 +29,7 @@ const InboxNavEntry = lazy(async () => ({
 
 function NavList({ onNavigate }: { onNavigate?: () => void }) {
   const can = useCan();
-  const platformAdmin = useIsPlatformAdmin();
+  const platformRole = usePlatformRole();
   const { pathname } = useLocation();
   const platformAccount = useAuthStore((st) => Boolean(st.session?.account.isPlatform));
   // the platform account has no wallet (billing lives under /admin/billing)
@@ -38,7 +38,7 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
   );
   const items = visibleNavItems(
     (perm) => can(perm) && !(platformAccount && perm.startsWith('wallet.')),
-    platformAdmin,
+    platformRole,
     undefined,
     reseller,
   );
@@ -60,7 +60,13 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
       {admin.length > 0 && (
         <>
           <Divider />
-          <List subheader={<ListSubheader>Superadmin</ListSubheader>}>{admin.map(render)}</List>
+          <List
+            subheader={
+              <ListSubheader>{platformRole === 'staff' ? 'Platform' : 'Superadmin'}</ListSubheader>
+            }
+          >
+            {admin.map(render)}
+          </List>
         </>
       )}
     </nav>

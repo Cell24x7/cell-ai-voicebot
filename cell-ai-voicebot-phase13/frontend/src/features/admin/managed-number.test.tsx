@@ -69,6 +69,7 @@ const detail = (rows = [fakeAdminWhatsAppRow()]): AdminAccountDetail => ({
     platformFeeMicros: null,
   },
   whatsappChannels: rows,
+  createdBy: null,
   recentAudit: [],
 });
 

@@ -6,6 +6,7 @@ import type {
   AdminAccountRow,
   AuthSession,
   ListEnvelope,
+  PlatformMember,
   OffsetPageMeta,
   PublicAccount,
   SuccessEnvelope,
@@ -36,8 +37,27 @@ export interface CreateAccountInput {
   parentAccountId?: string;
 }
 
-/** Superadmin endpoints (`/api/v1/admin/*`). */
+export interface AddPlatformMemberInput {
+  name: string;
+  email: string;
+  password: string;
+}
+
+/** Superadmin endpoints (`/api/v1/admin/*`). Accounts list / add / detail / login-as: staff too. */
 export const adminApi = {
+  /** Platform team (superadmin only). */
+  platformTeam: () =>
+    unwrap(apiClient.get<SuccessEnvelope<PlatformMember[]>>('/admin/platform-team')),
+  addPlatformMember: (body: AddPlatformMemberInput) =>
+    unwrap(apiClient.post<SuccessEnvelope<PlatformMember>>('/admin/platform-team', body)),
+  updatePlatformMember: (id: string, body: { name?: string; status?: 'active' | 'disabled' }) =>
+    unwrap(apiClient.patch<SuccessEnvelope<PlatformMember>>(`/admin/platform-team/${id}`, body)),
+  setPlatformMemberPassword: async (id: string, password: string) => {
+    await apiClient.post(`/admin/platform-team/${id}/password`, { password });
+  },
+  removePlatformMember: async (id: string) => {
+    await apiClient.delete(`/admin/platform-team/${id}`);
+  },
   createAccount: (body: CreateAccountInput) =>
     unwrap(apiClient.post<SuccessEnvelope<PublicAccount>>('/admin/accounts', body)),
   /** Phase 19: resellers and signup. */

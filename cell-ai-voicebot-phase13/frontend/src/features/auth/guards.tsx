@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router';
 
-import { useIsPlatformAdmin, useSession } from './hooks';
+import { useIsPlatformAdmin, useIsPlatformStaff, useSession } from './hooks';
 import { safeNext } from './schemas';
 import { useAuthStore } from './store';
 
@@ -57,6 +57,18 @@ export function RequirePermission({
  */
 export function RequirePlatformAdmin({ children }: { children: ReactNode }) {
   const allowed = useIsPlatformAdmin();
+  const impersonating = useAuthStore((s) => Boolean(s.session?.impersonation));
+  if (impersonating) return <Navigate to="/" replace />;
+  if (!allowed) return <Navigate to="/403" replace />;
+  return <>{children}</>;
+}
+
+/**
+ * Superadmins and the platform team (staff: Admin → Accounts only). Same impersonation rule as
+ * `RequirePlatformAdmin`.
+ */
+export function RequirePlatformStaff({ children }: { children: ReactNode }) {
+  const allowed = useIsPlatformStaff();
   const impersonating = useAuthStore((s) => Boolean(s.session?.impersonation));
   if (impersonating) return <Navigate to="/" replace />;
   if (!allowed) return <Navigate to="/403" replace />;

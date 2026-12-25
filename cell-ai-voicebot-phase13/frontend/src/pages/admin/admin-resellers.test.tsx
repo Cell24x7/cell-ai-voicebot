@@ -43,6 +43,7 @@ const row = (over: Partial<AdminAccountRow> = {}): AdminAccountRow => ({
   parent: null,
   customersCount: 4,
   resellerStatus: 'active',
+  createdBy: null,
   createdAt: '2026-10-01T00:00:00Z',
   ...over,
 });

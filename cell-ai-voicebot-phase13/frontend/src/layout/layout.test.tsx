@@ -46,13 +46,20 @@ describe('nav config', () => {
       'dashboard',
       'settings',
       'admin',
+      'admin-team',
       'admin-billing',
       'admin-whatsapp',
       'admin-whatsapp-billing',
       'admin-system',
       'admin-phone-numbers',
     ]);
-    expect(visibleNavItems(() => true, false, 99)).toHaveLength(NAV_ITEMS.length - 7);
+    expect(visibleNavItems(() => true, false, 99)).toHaveLength(NAV_ITEMS.length - 8);
+    // platform team (staff): Accounts only, never the other superadmin items
+    expect(
+      visibleNavItems(() => false, 'staff')
+        .filter((i) => i.platformOnly)
+        .map((i) => i.key),
+    ).toEqual(['admin']);
     // Phase 19: the reseller item only for reseller accounts
     expect(visibleNavItems(() => true, false, 99, true).map((i) => i.key)).toContain('reseller');
     // Phase 3 builds did not show the wallet

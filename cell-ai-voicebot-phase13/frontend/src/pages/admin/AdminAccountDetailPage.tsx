@@ -19,12 +19,14 @@ import { useConfirm } from '@/components/confirm-context';
 import { DataTable } from '@/components/DataTable';
 import { PageHeader } from '@/components/PageHeader';
 import { StatusChip } from '@/components/StatusChip';
+import { CreatedByCell } from '@/features/admin/CreatedByCell';
 import { adminKeys } from '@/features/admin/keys';
 import { OwnerPasswordDialog } from '@/features/admin/OwnerPasswordDialog';
 import { ResellerCard } from '@/features/admin/ResellerCard';
 import { SuspendDialog } from '@/features/admin/SuspendDialog';
 import { AccountRatesTab } from '@/features/admin-billing/AccountRatesTab';
 import { AccountWalletTab } from '@/features/admin-billing/AccountWalletTab';
+import { useIsPlatformAdmin } from '@/features/auth/hooks';
 import { useAuthStore } from '@/features/auth/store';
 import { adminApi } from '@/services/api/admin';
 import { getErrorMessage } from '@/services/api/errors';
@@ -66,18 +68,20 @@ function Fact({ label, value }: { label: string; value: ReactNode }) {
       <Typography variant="caption" color="text.secondary">
         {label}
       </Typography>
-      <Typography variant="body2">{value}</Typography>
+      <Typography variant="body2" component="div">
+        {value}
+      </Typography>
     </Box>
   );
 }
 
-function Overview({ detail }: { detail: AdminAccountDetail }) {
+function Overview({ detail, superadmin }: { detail: AdminAccountDetail; superadmin: boolean }) {
   const { account, owner, usersByStatus } = detail;
   const queryClient = useQueryClient();
   const [changingPassword, setChangingPassword] = useState(false);
   return (
     <Stack spacing={3}>
-      {account.kind !== 'platform' && <ResellerCard account={account} />}
+      {superadmin && account.kind !== 'platform' && <ResellerCard account={account} />}
       <Grid container spacing={2}>
         <Grid size={{ xs: 12, md: 6 }}>
           <Card variant="outlined">
@@ -91,6 +95,7 @@ function Overview({ detail }: { detail: AdminAccountDetail }) {
                   label="Created"
                   value={formatInAccountTz(account.createdAt, account.timezone)}
                 />
+                <Fact label="Created by" value={<CreatedByCell createdBy={detail.createdBy} />} />
               </Stack>
             </CardContent>
           </Card>
@@ -100,7 +105,7 @@ function Overview({ detail }: { detail: AdminAccountDetail }) {
             <CardContent>
               <Stack spacing={1.5}>
                 <Fact label="Owner" value={owner ? `${owner.name} · ${owner.email}` : '—'} />
-                {owner && (
+                {superadmin && owner && (
                   <Stack
                     direction="row"
                     spacing={1}
@@ -133,6 +138,16 @@ function Overview({ detail }: { detail: AdminAccountDetail }) {
           </Card>
         </Grid>
       </Grid>
+      {superadmin && <SuperadminCards detail={detail} />}
+    </Stack>
+  );
+}
+
+/** Settings cards and the audit trail — superadmins only (the platform team sees the facts). */
+function SuperadminCards({ detail }: { detail: AdminAccountDetail }) {
+  const { account } = detail;
+  return (
+    <Stack spacing={3}>
       <Suspense fallback={<Skeleton variant="rounded" height={200} />}>
         <LimitsCard
           key={`${String(detail.limits.maxConcurrentCalls)}:${String(detail.limits.dialsPerMinute)}`}
@@ -191,7 +206,9 @@ export function AdminAccountDetailPage() {
   const confirm = useConfirm();
   const queryClient = useQueryClient();
   const [params, setParams] = useSearchParams();
-  const tab = TAB_KEYS.find((t) => t === params.get('tab')) ?? 'overview';
+  // the platform team (staff): facts + View as / Log in as only
+  const superadmin = useIsPlatformAdmin();
+  const tab = (superadmin ? TAB_KEYS.find((t) => t === params.get('tab')) : null) ?? 'overview';
   const [suspendOpen, setSuspendOpen] = useState(false);
 
   const detail = useQuery({
@@ -292,19 +309,20 @@ export function AdminAccountDetailPage() {
         subtitle={<StatusChip status={account.status} />}
         actions={
           <>
-            {suspended ? (
-              <Button
-                variant="outlined"
-                onClick={() => void onEnable()}
-                disabled={enable.isPending}
-              >
-                Enable
-              </Button>
-            ) : (
-              <Button variant="outlined" color="error" onClick={() => setSuspendOpen(true)}>
-                Suspend
-              </Button>
-            )}
+            {superadmin &&
+              (suspended ? (
+                <Button
+                  variant="outlined"
+                  onClick={() => void onEnable()}
+                  disabled={enable.isPending}
+                >
+                  Enable
+                </Button>
+              ) : (
+                <Button variant="outlined" color="error" onClick={() => setSuspendOpen(true)}>
+                  Suspend
+                </Button>
+              ))}
             <Button
               variant="outlined"
               onClick={() => void onImpersonate('view')}
@@ -319,14 +337,16 @@ export function AdminAccountDetailPage() {
             >
               Log in as
             </Button>
-            <Button
-              variant="contained"
-              color="error"
-              onClick={() => void onImpersonate('full')}
-              disabled={impersonate.isPending || !detail.data.owner}
-            >
-              Full access
-            </Button>
+            {superadmin && (
+              <Button
+                variant="contained"
+                color="error"
+                onClick={() => void onImpersonate('full')}
+                disabled={impersonate.isPending || !detail.data.owner}
+              >
+                Full access
+              </Button>
+            )}
           </>
         }
       />
@@ -340,18 +360,22 @@ export function AdminAccountDetailPage() {
           {getErrorMessage(impersonate.error)}
         </Alert>
       )}
-      <Box sx={{ borderBottom: 1, borderColor: 'divider', mb: 3 }}>
-        <Tabs
-          value={tab}
-          onChange={(_e, v: (typeof TAB_KEYS)[number]) => setParams({ tab: v }, { replace: true })}
-          aria-label="Account sections"
-        >
-          <Tab value="overview" label="Overview" />
-          <Tab value="rates" label="Rates" />
-          <Tab value="wallet" label="Wallet" />
-        </Tabs>
-      </Box>
-      {tab === 'overview' && <Overview detail={detail.data} />}
+      {superadmin && (
+        <Box sx={{ borderBottom: 1, borderColor: 'divider', mb: 3 }}>
+          <Tabs
+            value={tab}
+            onChange={(_e, v: (typeof TAB_KEYS)[number]) =>
+              setParams({ tab: v }, { replace: true })
+            }
+            aria-label="Account sections"
+          >
+            <Tab value="overview" label="Overview" />
+            <Tab value="rates" label="Rates" />
+            <Tab value="wallet" label="Wallet" />
+          </Tabs>
+        </Box>
+      )}
+      {tab === 'overview' && <Overview detail={detail.data} superadmin={superadmin} />}
       {tab === 'rates' && <AccountRatesTab accountId={account.id} accountName={account.name} />}
       {tab === 'wallet' && (
         <AccountWalletTab

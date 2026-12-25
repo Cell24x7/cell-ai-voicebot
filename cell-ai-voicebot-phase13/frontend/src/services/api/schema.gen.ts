@@ -4389,7 +4389,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** All customer accounts (superadmin) */
+    /** All customer accounts (superadmin or platform team) */
     get: {
       parameters: {
         query?: {
@@ -4441,7 +4441,7 @@ export interface paths {
       };
     };
     put?: never;
-    /** Create a customer account with an owner who can sign in at once (superadmin) */
+    /** Create a customer account with an owner who can sign in at once (superadmin or platform team) */
     post: {
       parameters: {
         query?: never;
@@ -4623,7 +4623,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** Account detail with owner, user counts and recent audit (superadmin) */
+    /** Account detail with owner, user counts and recent audit (superadmin; platform team without the audit) */
     get: {
       parameters: {
         query?: never;
@@ -4829,7 +4829,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** View as the account owner for 30 minutes (no refresh cookie; audited) */
+    /** Log in as the account owner (no refresh cookie; audited). Platform team: `view` / `act` only */
     post: {
       parameters: {
         query?: never;
@@ -6072,6 +6072,357 @@ export interface paths {
       };
     };
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/platform-team': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Platform team: superadmins and staff (superadmin) */
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** @enum {boolean} */
+              success: true;
+              data: components['schemas']['PlatformMember'][];
+            };
+          };
+        };
+        /** @description Missing / invalid / expired token (AUTH_UNAUTHENTICATED, AUTH_TOKEN_EXPIRED) */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorEnvelope'];
+          };
+        };
+        /** @description Missing permission, disabled user, suspended account or impersonation block */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorEnvelope'];
+          };
+        };
+      };
+    };
+    put?: never;
+    /** Add a platform team member (staff) with a password (superadmin) */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          'application/json': {
+            /** @example Ravi Kumar */
+            name: string;
+            /**
+             * Format: email
+             * @example asha@example.com
+             */
+            email: string;
+            password: string;
+          };
+        };
+      };
+      responses: {
+        /** @description OK */
+        201: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** @enum {boolean} */
+              success: true;
+              data: components['schemas']['PlatformMember'];
+            };
+          };
+        };
+        /** @description Missing / invalid / expired token (AUTH_UNAUTHENTICATED, AUTH_TOKEN_EXPIRED) */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorEnvelope'];
+          };
+        };
+        /** @description Missing permission, disabled user, suspended account or impersonation block */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorEnvelope'];
+          };
+        };
+        /** @description Conflict (CONFLICT_DUPLICATE / CONFLICT_INVALID_STATE) */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorEnvelope'];
+          };
+        };
+        /** @description Validation failed / invalid code (VALIDATION_FAILED, AUTH_CODE_INVALID) */
+        422: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorEnvelope'];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/admin/platform-team/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Remove a team member; their sessions end (superadmin) */
+    delete: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description No content */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description Missing / invalid / expired token (AUTH_UNAUTHENTICATED, AUTH_TOKEN_EXPIRED) */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorEnvelope'];
+          };
+        };
+        /** @description Missing permission, disabled user, suspended account or impersonation block */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorEnvelope'];
+          };
+        };
+        /** @description Not found in this account (RESOURCE_NOT_FOUND) */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorEnvelope'];
+          };
+        };
+        /** @description Conflict (CONFLICT_DUPLICATE / CONFLICT_INVALID_STATE) */
+        409: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorEnvelope'];
+          };
+        };
+      };
+    };
+    options?: never;
+    head?: never;
+    /** Rename, disable or enable a team member; disabling ends their sessions (superadmin) */
+    patch: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          'application/json': {
+            name?: string;
+            /** @enum {string} */
+            status?: 'active' | 'disabled';
+          };
+        };
+      };
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': {
+              /** @enum {boolean} */
+              success: true;
+              data: components['schemas']['PlatformMember'];
+            };
+          };
+        };
+        /** @description Missing / invalid / expired token (AUTH_UNAUTHENTICATED, AUTH_TOKEN_EXPIRED) */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorEnvelope'];
+          };
+        };
+        /** @description Missing permission, disabled user, suspended account or impersonation block */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorEnvelope'];
+          };
+        };
+        /** @description Not found in this account (RESOURCE_NOT_FOUND) */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorEnvelope'];
+          };
+        };
+        /** @description Validation failed / invalid code (VALIDATION_FAILED, AUTH_CODE_INVALID) */
+        422: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorEnvelope'];
+          };
+        };
+      };
+    };
+    trace?: never;
+  };
+  '/api/v1/admin/platform-team/{id}/password': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Set a team member's password; their sessions end (superadmin) */
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          id: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          'application/json': {
+            password: string;
+          };
+        };
+      };
+      responses: {
+        /** @description No content */
+        204: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+        /** @description Missing / invalid / expired token (AUTH_UNAUTHENTICATED, AUTH_TOKEN_EXPIRED) */
+        401: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorEnvelope'];
+          };
+        };
+        /** @description Missing permission, disabled user, suspended account or impersonation block */
+        403: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorEnvelope'];
+          };
+        };
+        /** @description Not found in this account (RESOURCE_NOT_FOUND) */
+        404: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorEnvelope'];
+          };
+        };
+        /** @description Validation failed / invalid code (VALIDATION_FAILED, AUTH_CODE_INVALID) */
+        422: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ErrorEnvelope'];
+          };
+        };
+      };
+    };
     delete?: never;
     options?: never;
     head?: never;
@@ -39717,8 +40068,11 @@ export interface components {
       status: 'invited' | 'active' | 'disabled';
       emailVerifiedAt: string | null;
       lastLoginAt: string | null;
-      /** @enum {string|null} */
-      platformRole: 'superadmin' | null;
+      /**
+       * @description `staff` = platform team (Accounts only)
+       * @enum {string|null}
+       */
+      platformRole: 'superadmin' | 'staff' | null;
       /** @enum {string} */
       callAvailability: 'available' | 'busy' | 'offline';
       createdAt: string;
@@ -40426,6 +40780,10 @@ export interface components {
         | 'account.signed_up'
         | 'account.reseller_changed'
         | 'platform.signup_settings_updated'
+        | 'platform.team_member_added'
+        | 'platform.team_member_updated'
+        | 'platform.team_member_password_reset'
+        | 'platform.team_member_removed'
         | 'reseller.approved'
         | 'reseller.customer_created'
         | 'reseller.customer_suspended'
@@ -40638,6 +40996,12 @@ export interface components {
       maxConcurrentCalls: number;
       dialsPerMinute: number;
     };
+    /** @description Who made the account: `self` (signed up; the owner’s e-mail), `superadmin` / `staff` (platform team), `reseller`. `null` = not known (old accounts). */
+    AccountCreatedBy: {
+      /** @enum {string} */
+      kind: 'self' | 'superadmin' | 'staff' | 'reseller';
+      email: string | null;
+    } | null;
     AdminAccountRow: {
       id: string;
       name: string;
@@ -40656,6 +41020,7 @@ export interface components {
       customersCount: number | null;
       /** @enum {string|null} */
       resellerStatus: 'active' | 'pending_approval' | null;
+      createdBy: components['schemas']['AccountCreatedBy'];
       createdAt: string;
     };
     AdminAccountDetail: {
@@ -40715,6 +41080,7 @@ export interface components {
         } | null;
         platformFeeMicros: number | null;
       };
+      /** @description Empty for the platform team (staff) */
       whatsappChannels: {
         id: string;
         label: string;
@@ -40758,6 +41124,8 @@ export interface components {
         creditLineSuspendReason: string | null;
         creditLineError: string | null;
       }[];
+      createdBy: components['schemas']['AccountCreatedBy'];
+      /** @description Empty for the platform team (staff) */
       recentAudit: components['schemas']['AuditEntry'][];
     };
     SystemStatus: {
@@ -40842,6 +41210,22 @@ export interface components {
         unreachable1h: number;
         uncertainBatches30m: number;
       } | null;
+    };
+    PlatformMember: {
+      id: string;
+      name: string;
+      email: string;
+      /**
+       * @description `staff` = Admin → Accounts only (list, add, view, login-as view / act)
+       * @enum {string}
+       */
+      platformRole: 'superadmin' | 'staff';
+      /** @enum {string} */
+      status: 'active' | 'disabled';
+      lastLoginAt: string | null;
+      /** @description Accounts this person added */
+      accountsCreated: number;
+      createdAt: string;
     };
     AgentFunction: {
       id: string;

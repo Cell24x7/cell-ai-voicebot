@@ -15,8 +15,10 @@ import { RelativeTime } from '@/components/RelativeTime';
 import { StatusChip } from '@/components/StatusChip';
 import { AccountDeletionsCard } from '@/features/admin/AccountDeletionsCard';
 import { CreateAccountDialog } from '@/features/admin/CreateAccountDialog';
+import { CreatedByCell } from '@/features/admin/CreatedByCell';
 import { adminKeys } from '@/features/admin/keys';
 import { SignupSettingsCard } from '@/features/admin/SignupSettingsCard';
+import { useIsPlatformAdmin } from '@/features/auth/hooks';
 import { adminApi, type AdminAccountsQuery } from '@/services/api/admin';
 import type { AdminAccountRow } from '@/services/api/types';
 
@@ -51,13 +53,20 @@ const columns: Column<AdminAccountRow>[] = [
       ),
   },
   { key: 'owner', header: 'Owner', render: (a) => a.ownerEmail ?? '—' },
+  {
+    key: 'createdBy',
+    header: 'Created by',
+    render: (a) => <CreatedByCell createdBy={a.createdBy} />,
+  },
   { key: 'users', header: 'Users', align: 'right', render: (a) => a.usersCount },
   { key: 'status', header: 'Status', render: (a) => <StatusChip status={a.status} /> },
   { key: 'created', header: 'Created', render: (a) => <RelativeTime value={a.createdAt} /> },
 ];
 
-/** Superadmin: every customer account. */
+/** Superadmin and platform team: every customer account. */
 export function AdminAccountsPage() {
+  // signup settings and deletions stay with superadmins (the team sees the list only)
+  const superadmin = useIsPlatformAdmin();
   const [search, setSearch] = useState('');
   const [debounced, setDebounced] = useState('');
   const [status, setStatus] = useState<AdminAccountsQuery['status'] | ''>('');
@@ -149,8 +158,8 @@ export function AdminAccountsPage() {
           </Link>
         </Alert>
       )}
-      <SignupSettingsCard />
-      <AccountDeletionsCard />
+      {superadmin && <SignupSettingsCard />}
+      {superadmin && <AccountDeletionsCard />}
       <DataTable
         aria-label="Accounts"
         columns={columns}

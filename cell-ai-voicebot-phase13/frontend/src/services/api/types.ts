@@ -33,6 +33,8 @@ export type CreatedApiKey = Schemas['CreatedApiKey'];
 export type AuditEntry = Schemas['AuditEntry'];
 export type AdminAccountRow = Schemas['AdminAccountRow'];
 export type AdminAccountDetail = Schemas['AdminAccountDetail'];
+export type AccountCreatedBy = Schemas['AccountCreatedBy'];
+export type PlatformMember = Schemas['PlatformMember'];
 
 /** Contacts (Phase 3). */
 export type Contact = Schemas['Contact'];

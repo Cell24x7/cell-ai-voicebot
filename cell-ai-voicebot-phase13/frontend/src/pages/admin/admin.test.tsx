@@ -56,6 +56,7 @@ const ROW: AdminAccountRow = {
   parent: null,
   customersCount: null,
   resellerStatus: null,
+  createdBy: null,
   createdAt: '2026-10-01T00:00:00Z',
 };
 
@@ -93,6 +94,7 @@ const detail = (overrides: Partial<AdminAccountDetail['account']> = {}): AdminAc
     platformFeeMicros: null,
   },
   whatsappChannels: [],
+  createdBy: { kind: 'superadmin', email: 'root@example.com' },
   recentAudit: [
     {
       id: 'e1',
@@ -353,7 +355,7 @@ describe('Admin accounts list', () => {
     );
     api.accounts.mockResolvedValue({
       success: true,
-      data: [{ ...ROW, ownerEmail: null }],
+      data: [{ ...ROW, ownerEmail: null, createdBy: { kind: 'self', email: 'self@example.com' } }],
       meta: { page: 1, limit: 20, total: 1, totalPages: 1 },
     });
     renderWithProviders({ route: '/admin/accounts' });

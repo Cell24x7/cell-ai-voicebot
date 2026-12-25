@@ -1,6 +1,7 @@
 import type { SvgIconComponent } from '@mui/icons-material';
 import AccountBalanceWalletOutlined from '@mui/icons-material/AccountBalanceWalletOutlined';
 import AccountTreeOutlined from '@mui/icons-material/AccountTreeOutlined';
+import BadgeOutlined from '@mui/icons-material/BadgeOutlined';
 import CampaignOutlined from '@mui/icons-material/CampaignOutlined';
 import ChatOutlined from '@mui/icons-material/ChatOutlined';
 import ContactsOutlined from '@mui/icons-material/ContactsOutlined';
@@ -31,6 +32,8 @@ export interface NavItem {
   anyPermission?: readonly string[];
   /** Platform superadmins only. */
   platformOnly?: boolean;
+  /** With `platformOnly`: the platform team (staff) sees it too (Accounts). */
+  staffToo?: boolean;
   /** Phase 19: reseller accounts only. */
   resellerOnly?: boolean;
   /** Not built yet — hidden until its phase ships. */
@@ -148,6 +151,14 @@ export const NAV_ITEMS: NavItem[] = [
     path: '/admin/accounts',
     icon: DomainOutlined,
     platformOnly: true,
+    staffToo: true,
+  },
+  {
+    key: 'admin-team',
+    label: 'Platform team',
+    path: '/admin/team',
+    icon: BadgeOutlined,
+    platformOnly: true,
   },
   {
     key: 'admin-billing',
@@ -194,17 +205,21 @@ export const NAV_ITEMS: NavItem[] = [
 /** The phase currently shipped — items of later phases are hidden. */
 export const LIVE_PHASE = 19;
 
+/** `platform`: `true` / `'superadmin'` = superadmin, `'staff'` = platform team (Accounts only). */
 export const visibleNavItems = (
   can: (permission: string) => boolean,
-  isPlatformAdmin: boolean,
+  platform: boolean | 'superadmin' | 'staff' | null,
   livePhase = LIVE_PHASE,
   isReseller = false,
-): NavItem[] =>
-  NAV_ITEMS.filter(
+): NavItem[] => {
+  const superadmin = platform === true || platform === 'superadmin';
+  const staff = platform === 'staff';
+  return NAV_ITEMS.filter(
     (item) =>
       (item.phase === undefined || item.phase <= livePhase) &&
       (!item.permission || can(item.permission)) &&
       (!item.anyPermission || item.anyPermission.some(can)) &&
-      (!item.platformOnly || isPlatformAdmin) &&
+      (!item.platformOnly || superadmin || (staff && item.staffToo === true)) &&
       (!item.resellerOnly || isReseller),
   );
+};

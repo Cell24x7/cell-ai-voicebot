@@ -140,6 +140,7 @@ const detail = (over: Partial<AdminAccountDetail> = {}): AdminAccountDetail => (
       creditLineError: null,
     },
   ],
+  createdBy: null,
   recentAudit: [],
   ...over,
 });

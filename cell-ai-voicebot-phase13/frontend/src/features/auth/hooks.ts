@@ -19,6 +19,13 @@ export const useCan = (): ((permission: string) => boolean) => {
 export const useIsPlatformAdmin = (): boolean =>
   useAuthStore((s) => s.session?.user.platformRole === 'superadmin' && !s.session.impersonation);
 
+/** `superadmin` / `staff` (platform team: Accounts only) — null for everyone else and while impersonating. */
+export const usePlatformRole = (): 'superadmin' | 'staff' | null =>
+  useAuthStore((s) => (s.session?.impersonation ? null : (s.session?.user.platformRole ?? null)));
+
+/** Superadmin or platform team member (Admin → Accounts). */
+export const useIsPlatformStaff = (): boolean => usePlatformRole() !== null;
+
 type ImpersonationOf =
   { impersonation: { mode: 'view' | 'act' | 'full' } | null } | null | undefined;
 

@@ -107,6 +107,7 @@ const DETAIL: AdminAccountDetail = {
     platformFeeMicros: null,
   },
   whatsappChannels: [],
+  createdBy: null,
   recentAudit: [],
 };
 const CARD = {

@@ -25,7 +25,7 @@
 - `features/auth/store.ts` (Zustand, **memory only**): `status` (`loading | authenticated | anonymous`), `session` (access token, user, account, role, permissions, impersonation), `savedSession` (superadmin session while impersonating).
 - Page load: `AuthBootstrap` (root route) restores the session from the httpOnly refresh cookie (`POST /auth/refresh`).
 - HTTP: `services/api/client.ts` adds `Authorization: Bearer …`; on `401 AUTH_TOKEN_EXPIRED / AUTH_UNAUTHENTICATED` it refreshes **once** (single-flight in the tab, Web Locks across tabs — rotating refresh tokens must never be used twice) and retries the request once; otherwise the user is signed out (`/login?next=…`).
-- Guards: `RequireAuth`, `RedirectIfAuthed`, `RequirePermission perm|anyOf`, `RequirePlatformAdmin`; hooks `useSession`, `usePermission`, `useCan`, `useIsPlatformAdmin`.
+- Guards: `RequireAuth`, `RedirectIfAuthed`, `RequirePermission perm|anyOf`, `RequirePlatformAdmin`, `RequirePlatformStaff` (superadmin or platform team — Admin → Accounts only); hooks `useSession`, `usePermission`, `useCan`, `useIsPlatformAdmin`, `usePlatformRole`, `useIsPlatformStaff`.
 - Realtime connects only while signed in (`getWsTicket` → `POST /ws/tickets`); `session.revoked` signs out, `user.updated` / `account.*` reload `/auth/me`.
 
 ## Query keys

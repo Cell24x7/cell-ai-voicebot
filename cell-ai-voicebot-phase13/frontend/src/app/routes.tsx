@@ -6,6 +6,7 @@ import {
   RequireAuth,
   RequirePermission,
   RequirePlatformAdmin,
+  RequirePlatformStaff,
 } from '@/features/auth/guards';
 import { AppLayout } from '@/layout/AppLayout';
 import { AdminAccountDetailPage } from '@/pages/admin/AdminAccountDetailPage';
@@ -462,41 +463,59 @@ export const routes: RouteObject[] = [
           { path: '/settings/:tab', element: <SettingsPage /> },
           {
             path: '/admin',
+            // the platform team (staff) reaches Accounts only; the rest is superadmin-only
             element: (
-              <RequirePlatformAdmin>
+              <RequirePlatformStaff>
                 <Outlet />
-              </RequirePlatformAdmin>
+              </RequirePlatformStaff>
             ),
             children: [
               { index: true, element: <Navigate to="/admin/accounts" replace /> },
               { path: 'accounts', element: <AdminAccountsPage /> },
               { path: 'accounts/:id', element: <AdminAccountDetailPage /> },
-              { path: 'billing', element: <AdminBillingPage /> },
               {
-                path: 'whatsapp',
-                lazy: async () => ({
-                  Component: (await import('@/pages/admin/AdminWhatsAppPage')).AdminWhatsAppPage,
-                }),
-              },
-              {
-                path: 'whatsapp-billing',
-                lazy: async () => ({
-                  Component: (await import('@/pages/admin/AdminWhatsAppBillingPage'))
-                    .AdminWhatsAppBillingPage,
-                }),
-              },
-              {
-                path: 'system',
-                lazy: async () => ({
-                  Component: (await import('@/pages/admin/AdminSystemPage')).AdminSystemPage,
-                }),
-              },
-              {
-                path: 'phone-numbers',
-                lazy: async () => ({
-                  Component: (await import('@/pages/admin/AdminPhoneNumbersPage'))
-                    .AdminPhoneNumbersPage,
-                }),
+                element: (
+                  <RequirePlatformAdmin>
+                    <Outlet />
+                  </RequirePlatformAdmin>
+                ),
+                children: [
+                  { path: 'billing', element: <AdminBillingPage /> },
+                  {
+                    path: 'team',
+                    lazy: async () => ({
+                      Component: (await import('@/pages/admin/AdminPlatformTeamPage'))
+                        .AdminPlatformTeamPage,
+                    }),
+                  },
+                  {
+                    path: 'whatsapp',
+                    lazy: async () => ({
+                      Component: (await import('@/pages/admin/AdminWhatsAppPage'))
+                        .AdminWhatsAppPage,
+                    }),
+                  },
+                  {
+                    path: 'whatsapp-billing',
+                    lazy: async () => ({
+                      Component: (await import('@/pages/admin/AdminWhatsAppBillingPage'))
+                        .AdminWhatsAppBillingPage,
+                    }),
+                  },
+                  {
+                    path: 'system',
+                    lazy: async () => ({
+                      Component: (await import('@/pages/admin/AdminSystemPage')).AdminSystemPage,
+                    }),
+                  },
+                  {
+                    path: 'phone-numbers',
+                    lazy: async () => ({
+                      Component: (await import('@/pages/admin/AdminPhoneNumbersPage'))
+                        .AdminPhoneNumbersPage,
+                    }),
+                  },
+                ],
               },
             ],
           },
